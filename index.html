@@ -76,6 +76,9 @@ body.myturn #app>.box:first-of-type::before{content:"🔵 YOUR TURN";background:
 .bgrid .bc.miss{background:radial-gradient(circle,#2b7bb8,#0a3558)!important}.bgrid .bc.hit{background:radial-gradient(circle,#ff7a3d,#5a1c22)!important;box-shadow:0 0 10px #ff5a2a88}
 .bgrid .bc.new.hit{animation:boom .6s var(--ease)}.bgrid .bc.new.miss{animation:splash .6s var(--ease)}@keyframes boom{0%{transform:scale(.4)}50%{transform:scale(1.35)}100%{transform:none}}@keyframes splash{0%{transform:scale(.6);opacity:.3}60%{transform:scale(1.2)}100%{transform:none}}
 .bgrid .bc.sea:hover:not([style*="cursor:default"]){transform:translateY(-2px);filter:brightness(1.3)}
+.dbsvg{width:100%;display:block}.dbl{stroke:#2a2f3d;stroke-width:7;stroke-linecap:round;transition:stroke .2s var(--ease)}.dbl.on{stroke:#e8eaf0;animation:dl .35s var(--ease)}.dbl.can{stroke:#4a5578;cursor:pointer;stroke-dasharray:4 6}.dbl.can:hover{stroke:#ffd84d;stroke-dasharray:none}
+@keyframes dl{from{stroke:#ffd84d;stroke-width:11}}.dbbox{animation:popIn .35s var(--ease)}.snsvg{width:100%;display:block;border-radius:10px}.sntok{transition:cx .6s var(--ease),cy .6s var(--ease)}
+.die{font-size:22px;font-weight:800;text-align:center;animation:roll .6s var(--ease)}@keyframes roll{0%{transform:rotate(-200deg) scale(.4);opacity:0}100%{transform:none}}
 .bossrow{border-color:#b8902a;background:linear-gradient(135deg,#2b2410,#3a2c08)}.zone{cursor:pointer}.zone:hover circle:first-child{stroke-width:4}
 .zl{font-size:9.5px;font-weight:700;fill:#fff;paint-order:stroke;stroke:#0008;stroke-width:3px}.zp{font-size:9px;font-weight:800;fill:#ffe066;paint-order:stroke;stroke:#0009;stroke-width:3px}
 .zlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px;margin:12px 0}.zrow{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--tx);font:inherit;cursor:pointer;text-align:left}.zdot{width:12px;height:12px;border-radius:50%}
@@ -221,7 +224,7 @@ function endBox(res,o,w,extra){return `<div class="box" style="text-align:center
 function endWire(){$("hm").onclick=home;$("rm").onclick=rematch;}
 async function rematch(){const d=duParse(R.code),nc=duMake(DU_N.indexOf(d.n),DU_W.indexOf(d.w),d.noqz),nr=nc+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,2).padEnd(2,"x");
   const ps={};players().forEach(p=>ps[p.id]={name:p.name,i:0,right:0,tenths:0});
-  await fetch(DB+"/duel/"+nr+".json",{method:"PUT",body:JSON.stringify({code:nc,host:me,mode:R.mode||"duel",tl:R.tl||0,sl:R.sl||60,f:R.f||null,wn:R.wn||7,wpl:!!R.wpl,created:Date.now(),p:ps})});await api("next","PUT",nr);}
+  await fetch(DB+"/duel/"+nr+".json",{method:"PUT",body:JSON.stringify({code:nc,host:me,mode:R.mode||"duel",tl:R.tl||0,sl:R.sl||60,f:R.f||null,wn:R.wn||7,wpl:!!R.wpl,v2:!!R.v2,nq:!!R.nq,created:Date.now(),p:ps})});await api("next","PUT",nr);}
 /* ---------- ❌⭕ Tic-Tac-Toe ---------- */
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const tIds=()=>duQs(Object.assign({},duParse(R.code),{n:80}));
@@ -279,7 +282,7 @@ function kartUpd(){const o=opp();if(!K)return;
   kartTrack();}
 
 /* ===== batch 2: multiplayer rooms, Elimination, Speed round, Battleship, Wall Go (2026-12-11) ===== */
-Object.assign(MODES,{elim:"🔥 Elimination",speed:"⚡ Speed round",bship:"🚢 Battleship",wall:"🧱 Wall Go 2"});
+Object.assign(MODES,{elim:"🔥 Elimination",speed:"⚡ Speed round",bship:"🚢 Battleship",wall:"🧱 Wall Go"});
 const MAXP={duel:8,kart:6,elim:8,speed:8,ttt:2,bship:2,wall:3};
 const arr=v=>Array.isArray(v)?v:v&&typeof v==="object"?Object.values(v):[];
 function players(){const e=Object.entries((R&&R.p)||{}).map(([id,v])=>Object.assign({id},v));return e.sort((a,b)=>(b.id===R.host)-(a.id===R.host)||String(a.name).localeCompare(String(b.name)));}
@@ -430,7 +433,7 @@ const MODEINFO=[
  ["speed","⚡","Speed round","60 seconds. Answer as many as you can. Highest score wins.","2-8","#f5c518"],
  ["ttt","❌⭕","Tic-Tac-Toe","Answer a square's question to claim it. Three in a row wins.","2","#2ecc71"],
  ["bship","🚢","Battleship","Right answer = one shot at their fleet. Sink every ship.","2","#3fb6ff"],
- ["wall","🧱","Wall Go 2","Right = move up to 2 + build a wall. Wrong = turn skipped. Seal off the most land.","2-3","#c58bff"]];
+ ["wall","🧱","Wall Go","Right = move + build a wall. Wrong = turn skipped. Seal off the most land.","2","#c58bff"]];
 const RANKS=[[0,"🪨","Pebble"],[1200,"🥉","Bronze"],[2000,"🥈","Silver"],[3500,"🥇","Gold"],[6000,"💠","Platinum"],[10000,"💎","Diamond"],[20000,"👑","Master"],[50000,"🌋","Magma Legend"]];
 const rankOf=a=>RANKS.filter(r=>a>=r[0]).pop();
 let selMode="duel";
@@ -474,7 +477,7 @@ function home(){ended=false;K=null;S=null;clearInterval(kTick);clearInterval(tTi
   document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{selMode=b.dataset.m;upd();});upd();
   const nmOk=()=>{if(!myName&&$("nm"))myName=$("nm").value.trim().slice(0,16);if(!myName){toast("Type a name first");if($("nm"))$("nm").focus();return false;}localStorage.setItem("arena-name",myName);return true;};
   $("mk").onclick=async()=>{if(!nmOk())return;const code=duMake(+$("n").value,+$("w").value,false);room=code+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,2).padEnd(2,"x");
-    try{await api("","PUT",{code,host:me,mode:selMode,tl:+$("tl").value,sl:+$("sl").value,f:qfRoom(),wn:wOpt().wn,wpl:wOpt().wpl,created:Date.now(),p:{[me]:{name:myName,i:0,right:0,tenths:0}}});}catch(e){toast("Couldn't create the room");return;}enter();};
+    try{await api("","PUT",{code,host:me,mode:selMode,tl:+$("tl").value,sl:+$("sl").value,f:qfRoom(),wn:wOpt().wn,wpl:wOpt().wpl,...roomExtra(),created:Date.now(),p:{[me]:{name:myName,i:0,right:0,tenths:0}}});}catch(e){toast("Couldn't create the room");return;}enter();};
   $("jn").onclick=()=>{if(!nmOk())return;const c=$("rc").value.trim().toLowerCase();if(!/^[a-z0-9]{3,8}$/.test(c)){toast("Room codes look like 417kx");return;}join(c);};
   $("rc").onkeydown=e=>{if(e.key==="Enter")$("jn").click();};
   if(H.length){const bx=$("rec");bx.className="box";bx.innerHTML=`<h3>🏟️ Recent games</h3>`+H.slice(0,8).map(x=>`<div class="pl"><span>${x.res>0?"🏆":x.res<0?"💀":"🤝"} vs ${esc(x.opp)} · ${esc(x.lbl||((x.me||0)+"/"+(x.n||0)))}</span><span style="color:${x.res>0?"var(--ok)":x.res<0?"var(--bad)":"var(--dim)"}">${x.res>0?"+":x.res<0?"−":"±"}${(x.res?x.w:0).toLocaleString()}</span></div>`).join("");}}
@@ -597,7 +600,7 @@ setInterval(botTick,400);
   $("pbot").onclick=async()=>{if(!myName&&$("nm"))myName=$("nm").value.trim().slice(0,16);if(!myName){myName="Player";}localStorage.setItem("arena-name",myName);
     const code=duMake(+$("n").value,0,false);room=code+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,2).padEnd(2,"x");
     const bid="bot1"+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,3);BT={};
-    try{await api("","PUT",{code,host:me,mode:selMode,tl:+$("tl").value,sl:+$("sl").value,f:qfRoom(),wn:wOpt().wn,wpl:wOpt().wpl,created:Date.now(),p:{[me]:{name:myName,i:0,right:0,tenths:0},[bid]:botEntry(+$("blv").value,1)}});}catch(e){toast("Couldn't create the room");return;}
+    try{await api("","PUT",{code,host:me,mode:selMode,tl:+$("tl").value,sl:+$("sl").value,f:qfRoom(),wn:wOpt().wn,wpl:wOpt().wpl,...roomExtra(),created:Date.now(),p:{[me]:{name:myName,i:0,right:0,tenths:0},[bid]:botEntry(+$("blv").value,1)}});}catch(e){toast("Couldn't create the room");return;}
     autoStart=true;enter();};};}
 
 /* ===== batch 6: ⚙️ question picker, 📊 mastery tracking, 🗺️ Study Map ===== */
@@ -788,6 +791,100 @@ function bSetup(){const bs=R.bs,P=R.p||{},ships=bSplit(arr(P[me]&&P[me].ships)),
   $("brnd").onclick=()=>{BS.sel=-1;api("p/"+me+"/ships","PUT",bRand());};
   $("brdy").onclick=()=>{BS.sel=-1;api("bs/rdy/"+me,"PUT",true);};}
 {const _br=bRender;bRender=function(){if(R.bs&&R.bs.ph==="setup"){clearInterval(tTick);return bSetup();}_br();};}
+
+/* ===== batch 11: ⬛ Dots and Boxes, 🐍 Snakes and Ladders ===== */
+Object.assign(MODES,{dots:"⬛ Dots and Boxes",snake:"🐍 Snakes and Ladders"});Object.assign(MAXP,{dots:4,snake:6});
+MODEINFO.push(["dots","⬛","Dots and Boxes","Right = draw a line. Close a box to keep it and go again. Wrong = turn skipped.","2-4","#ff9f43"],
+  ["snake","🐍","Snakes and Ladders","Right = roll the die and move. Wrong = slip back 2. Ladders up, snakes down. First to 50.","2-6","#20c997"]);
+const PCOL=["#ff5c6c","#3fa0ff","#2ecc71","#ffb02e","#c58bff","#ff7ac6"],PEM=["🔴","🔵","🟢","🟡","🟣","🩷"];
+const ordOf=()=>{const A=R.host;return [A].concat(players().filter(p=>p.id!==A).map(p=>p.id));};
+const nxt=(st,id)=>{const o=arr(st.ord);return o[(o.indexOf(id)+1)%o.length];};
+const pIdx=(st,id)=>Math.max(0,arr(st.ord).indexOf(id));
+let DT={};
+function turnQ(st,elId,onAns){const qid=bIds()[st.n%400],q=Q[qid],my=st.turn===me,lim=LIM(q),key=R.mode+st.n,t0=DT.k===key?DT.t:(DT.k=key,DT.t=Date.now());
+  qBox($(elId),q,k=>{if(DT.a===key)return;DT.a=key;clearInterval(tTick);onAns(qid,k===q.a,k);},!my);
+  const tk=()=>{const left=Math.ceil(lim-(Date.now()-t0)/1000),t=$("tm");if(t)t.textContent=Math.max(0,left)+"s";if(left<=0&&my&&DT.a!==key){DT.a=key;clearInterval(tTick);onAns(qid,false,-1);}};tk();tTick=setInterval(tk,250);}
+function lastLine(st){if(!st.last)return"";const q=Q[st.last.qid],who=st.last.pid===me?"You":esc((R.p[st.last.pid]||{}).name||"?");
+  return `<div class="expl">${who} ${st.last.txt?esc(st.last.txt):st.last.ok?"answered right ✅":"answered wrong ❌ (it was "+LET[q.a]+")"}</div>`;}
+function endGame(sc,lbl,unit){if(ended)return;ended=true;const d=settle(id=>sc[id]||0,lbl);const ps=players().map(p=>({id:p.id,name:p.name,txt:(sc[p.id]||0)+" "+unit})).sort((a,b)=>(sc[b.id]||0)-(sc[a.id]||0));
+  app.innerHTML=rankBox(ps,d,ps[0].id===me?"🏆 You win!":"💀 "+esc(ps[0].name)+" wins");endWire();}
+/* ---------- Dots and Boxes ---------- */
+const DB_N=4;const eKey=(t,r,c)=>t+r+"_"+c;
+function dbBoxEdges(b){const r=Math.floor(b/DB_N),c=b%DB_N;return[eKey("h",r,c),eKey("h",r+1,c),eKey("v",r,c),eKey("v",r,c+1)];}
+function dbAllEdges(){const e=[];for(let r=0;r<=DB_N;r++)for(let c=0;c<DB_N;c++)e.push(eKey("h",r,c));for(let r=0;r<DB_N;r++)for(let c=0;c<=DB_N;c++)e.push(eKey("v",r,c));return e;}
+function dbScore(st){const sc={};arr(st.ord).forEach(id=>sc[id]=0);Object.values(st.own||{}).forEach(id=>sc[id]=(sc[id]||0)+1);return sc;}
+function dbDraw(st,id,e){const ed=arr(st.e).concat([e]),own=Object.assign({},st.own||{}),set=new Set(ed);let got=0;
+  for(let b=0;b<DB_N*DB_N;b++)if(!own[b]&&dbBoxEdges(b).every(x=>set.has(x))){own[b]=id;got++;}
+  const end=ed.length>=dbAllEdges().length;api("db","PUT",Object.assign({},st,{e:ed,own,ph:"q",n:st.n+1,turn:got?id:nxt(st,id),end,last:{pid:id,qid:st.last?st.last.qid:0,ok:true,txt:got?"closed "+got+" box"+(got>1?"es":"")+" 🎉 and goes again":"drew a line"}}));}
+function dbAns(st,id,qid,ok){api("db","PUT",Object.assign({},st,ok?{ph:"line",last:{pid:id,qid,ok:true}}:{ph:"q",n:st.n+1,turn:nxt(st,id),last:{pid:id,qid,ok:false}}));}
+function dbRender(){clearInterval(tTick);const st=R.db;const sc=dbScore(st);if(st.end)return endGame(sc,"⬛ "+(sc[me]||0)+" boxes","boxes");
+  const my=st.turn===me,set=new Set(arr(st.e)),G=60,O=24,S=O*2+G*DB_N;
+  let svg=`<svg viewBox="0 0 ${S} ${S}" class="dbsvg">`;
+  Object.entries(st.own||{}).forEach(([b,id])=>{const r=Math.floor(b/DB_N),c=b%DB_N;svg+=`<rect class="dbbox" x="${O+c*G+4}" y="${O+r*G+4}" width="${G-8}" height="${G-8}" rx="8" fill="${PCOL[pIdx(st,id)]}" opacity=".75"/><text x="${O+c*G+G/2}" y="${O+r*G+G/2+8}" text-anchor="middle" font-size="22">${PEM[pIdx(st,id)]}</text>`;});
+  dbAllEdges().forEach(e=>{const t=e[0],[r,c]=e.slice(1).split("_").map(Number),x1=O+c*G,y1=O+r*G,x2=t==="h"?x1+G:x1,y2=t==="h"?y1:y1+G,on=set.has(e);
+    svg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="dbl${on?" on":""}${!on&&my&&st.ph==="line"?" can":""}" data-e="${e}"/>`;});
+  for(let r=0;r<=DB_N;r++)for(let c=0;c<=DB_N;c++)svg+=`<circle cx="${O+c*G}" cy="${O+r*G}" r="6" fill="#e8eaf0"/>`;svg+="</svg>";
+  const msg=my?(st.ph==="q"?"Answer right to draw a line":"✏️ Tap a line to draw it"):esc((R.p[st.turn]||{}).name||"")+(st.ph==="q"?" is answering…":" is drawing…");
+  app.innerHTML=`<div class="box"><div class="top"><span><b>${msg}</b></span><span id="tm"></span></div>
+   <p class="dim" style="margin:4px 0">${arr(st.ord).map(id=>(id===me?"You":esc((R.p[id]||{}).name||"?"))+" "+PEM[pIdx(st,id)]+" "+(sc[id]||0)).join(" · ")} boxes</p>
+   <div style="max-width:360px;margin:auto">${svg}</div><div id="dq"></div>${lastLine(st)}</div>`;
+  if(my&&st.ph==="line")app.querySelectorAll(".dbl.can").forEach(l=>l.onclick=()=>{if(R.db.turn===me&&R.db.ph==="line")dbDraw(R.db,me,l.dataset.e);});
+  if(st.ph==="q")turnQ(st,"dq",(qid,ok)=>dbAns(R.db,me,qid,ok));}
+/* ---------- Snakes and Ladders ---------- */
+const SN_END=50,LADDERS={3:23,13:33,26:46,21:40},SNAKES={42:22,32:12,24:4,47:34,20:1};
+function snSq(i){const r=Math.floor((i-1)/10),k=(i-1)%10;return{x:r%2?9-k:k,y:4-r};}
+function snMove(st,id,qid,ok){const pos=Object.assign({},st.pos||{});let p=pos[id]||1,txt,roll=0;
+  if(ok){roll=1+Math.floor(Math.random()*6);p=Math.min(SN_END,p+roll);txt="rolled 🎲 "+roll;if(LADDERS[p]){txt+=" and climbed a 🪜 ladder to "+LADDERS[p];p=LADDERS[p];}else if(SNAKES[p]){txt+=" and hit a 🐍 snake down to "+SNAKES[p];p=SNAKES[p];}}
+  else{p=Math.max(1,p-2);txt="answered wrong ❌ and slipped back 2";if(SNAKES[p]){txt+=", onto a 🐍 snake down to "+SNAKES[p];p=SNAKES[p];}}
+  pos[id]=p;const win=p>=SN_END?id:null;api("sn","PUT",Object.assign({},st,{pos,n:st.n+1,turn:win?id:nxt(st,id),win,roll,last:{pid:id,qid,ok,txt:(ok?"answered right ✅, ":"")+txt}}));}
+function snRender(){clearInterval(tTick);const st=R.sn,pos=st.pos||{};const sc={};arr(st.ord).forEach(id=>sc[id]=pos[id]||1);
+  if(st.win)return endGame(Object.fromEntries(Object.entries(sc).map(([k,v])=>[k,k===st.win?SN_END+1:v])),"🐍 square "+(pos[me]||1),"");
+  const my=st.turn===me,C=36;let svg=`<svg viewBox="0 0 ${C*10} ${C*5}" class="snsvg">`;
+  for(let i=1;i<=SN_END;i++){const {x,y}=snSq(i);svg+=`<rect x="${x*C}" y="${y*C}" width="${C}" height="${C}" fill="${(x+y)%2?"#1d2a44":"#24365a"}"/><text x="${x*C+3}" y="${y*C+11}" font-size="8" fill="#9aa1b2">${i}</text>`;}
+  const ctr=i=>{const {x,y}=snSq(i);return[x*C+C/2,y*C+C/2];};
+  Object.entries(LADDERS).forEach(([a,b])=>{const[x1,y1]=ctr(+a),[x2,y2]=ctr(b);svg+=`<line x1="${x1-6}" y1="${y1}" x2="${x2-6}" y2="${y2}" stroke="#d9b26a" stroke-width="3"/><line x1="${x1+6}" y1="${y1}" x2="${x2+6}" y2="${y2}" stroke="#d9b26a" stroke-width="3"/>`;for(let t=1;t<Math.abs(y1-y2)/9;t++){const yy=y1+(y2-y1)*t*9/Math.abs(y1-y2);svg+=`<line x1="${x1-6}" y1="${yy}" x2="${x1+6}" y2="${yy}" stroke="#d9b26a" stroke-width="2"/>`;}});
+  Object.entries(SNAKES).forEach(([a,b])=>{const[x1,y1]=ctr(+a),[x2,y2]=ctr(b),mx=(x1+x2)/2;svg+=`<path d="M${x1} ${y1} C${mx+18} ${y1+(y2-y1)*.33} ${mx-18} ${y1+(y2-y1)*.66} ${x2} ${y2}" stroke="#2ecc71" stroke-width="6" fill="none" stroke-linecap="round" opacity=".85"/><text x="${x1-8}" y="${y1+6}" font-size="16">🐍</text>`;});
+  svg+=`<text x="${ctr(SN_END)[0]-9}" y="${ctr(SN_END)[1]+7}" font-size="18">🏁</text>`;
+  arr(st.ord).forEach((id,j)=>{const[x,y]=ctr(pos[id]||1);svg+=`<circle class="sntok" cx="${x+(j%3-1)*8}" cy="${y+(j>2?8:0)}" r="8" fill="${PCOL[j]}" stroke="#fff" stroke-width="2"/>`;});svg+="</svg>";
+  const msg=my?"Answer right to roll 🎲":esc((R.p[st.turn]||{}).name||"")+" is answering…";
+  app.innerHTML=`<div class="box"><div class="top"><span><b>${msg}</b></span><span id="tm"></span></div>
+   <p class="dim" style="margin:4px 0">${arr(st.ord).map((id,j)=>(id===me?"You":esc((R.p[id]||{}).name||"?"))+" "+PEM[j]+" "+(pos[id]||1)).join(" · ")}</p>
+   ${st.roll?`<div class="die" key="${st.n}">🎲 ${st.roll}</div>`:""}<div>${svg}</div><div id="sq2"></div>${lastLine(st)}</div>`;
+  turnQ(st,"sq2",(qid,ok)=>snMove(R.sn,me,qid,ok));}
+/* routing, start, bots */
+{const _o=onState;onState=function(){if(!R||(R.mode!=="dots"&&R.mode!=="snake"))return _o();
+  if(R.next&&R.next!==room&&ended){toast("Rematch!");room=R.next;ended=false;clearInterval(tTick);enter();return;}
+  requestAnimationFrame(()=>{if(!R)return;const st=R.mode==="dots"?R.db:R.sn;if(R.start&&st)(R.mode==="dots"?dbRender:snRender)();else lobby();turnCls();});};}
+{const _s=startMode;startMode=function(){const m=R.mode;if(m!=="dots"&&m!=="snake")return _s();const ord=ordOf(),st={ord,turn:ord[0],n:0,ph:"q"};
+  if(m==="snake"){st.pos={};ord.forEach(id=>st.pos[id]=1);}api("","PATCH",{[m==="dots"?"db":"sn"]:st,start:Date.now()});};}
+let DBT={};setInterval(()=>{if(!R||!R.start||R.host!==me)return;const m=R.mode,st=m==="dots"?R.db:m==="snake"?R.sn:null;if(!st||st.end||st.win||!isBot(st.turn))return;
+  const key=st.n+st.ph;if(DBT.k!==key){DBT={k:key,t:Date.now()+rnd(2500,6000)};return;}if(Date.now()<DBT.t)return;DBT.t=Infinity;const id=st.turn,acc=(R.p[id]||{}).bot||.7,qid=bIds()[st.n%400],ok=bPick(Q[qid],acc)===Q[qid].a;
+  if(m==="snake")return snMove(st,id,qid,ok);
+  if(st.ph==="q")return dbAns(st,id,qid,ok);
+  const set=new Set(arr(st.e)),free=dbAllEdges().filter(e=>!set.has(e));let pick=null;
+  for(let b=0;b<DB_N*DB_N&&!pick;b++){const miss=dbBoxEdges(b).filter(e=>!set.has(e));if(miss.length===1)pick=miss[0];}
+  if(!pick){const safe=free.filter(e=>{const s2=new Set(set);s2.add(e);for(let b=0;b<DB_N*DB_N;b++){const ms=dbBoxEdges(b).filter(x=>!s2.has(x)).length;if(ms===1&&dbBoxEdges(b).includes(e))return false;}return true;});pick=(safe.length?safe:free)[Math.floor(Math.random()*(safe.length?safe:free).length)];}
+  dbDraw(st,id,pick);},400);
+
+/* ===== batch 12: Wall Go + Wall Go 2 side by side, "just the game" (no questions) ===== */
+{const w=MODEINFO.find(m=>m[0]==="wall");w[2]="Wall Go";w[3]="Right = move + build a wall. Wrong = turn skipped. Seal off the most land.";w[4]="2";
+ MODEINFO.splice(MODEINFO.indexOf(w)+1,0,["wall2","🧱","Wall Go 2","Up to 3 players, 7×7 to 11×11 boards, place your own pieces.","2-3","#9b6bff"]);}
+const BOARD=["ttt","bship","wall","wall2","dots","snake"];
+/* create rooms: wall2 is a Wall Go room with v2 options */
+function roomExtra(){return{mode:selMode==="wall2"?"wall":selMode,v2:selMode==="wall2",nq:!!($("nq")&&$("nq").checked&&BOARD.includes(selMode))};}
+{const _wi=wInit;wInit=function(){if(!R.v2){R.wn=7;R.wpl=false;}const o=_wi();if(!R.v2){o.wg.ord=o.wg.ord.slice(0,2);}return o;};}
+{const _h=home;home=function(){_h();const mk=$("mk");if(!mk)return;const ck=document.createElement("label");ck.className="ck";ck.id="nql";ck.style.cssText="font-size:13px;margin:4px 0;display:block";
+  ck.innerHTML='<input type="checkbox" id="nq"> 🎲 Just the game (no questions, no aura)';const ql=document.querySelector(".qfline")||mk;ql.before(ck);
+  const vis=()=>{ck.style.display=BOARD.includes(selMode)?"":"none";const wo=$("wopt");if(wo)wo.style.display=selMode==="wall2"?"":"none";};vis();document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",vis));};}
+{const _l=lobby;lobby=function(){_l();if(!R)return;const p=app.querySelector(".box p");if(p&&R.v2)p.innerHTML=p.innerHTML.replace("Wall Go","Wall Go 2");if(p&&R.nq)p.innerHTML+=" · 🎲 just the game";};}
+/* no-questions rooms: the answer gate opens by itself */
+{const _qb=qBox;qBox=function(el,q,onPick,dis){if(R&&R.nq&&R.start){el.innerHTML="";if(!dis)setTimeout(()=>{const r=revOn;revOn=false;onPick(q.a);revOn=r;},250);return;}_qb(el,q,onPick,dis);};}
+{const _mq=markQ;markQ=function(q,k){if(R&&R.nq)return;_mq(q,k);};}
+{const _st=settle;settle=function(sc,l){if(R&&R.nq)return 0;return _st(sc,l);};}
+{const _rc=record;record=function(...a){if(R&&R.nq)return;return _rc(...a);};}
+{const _eb=endBox;endBox=function(res,o,w,x){return _eb(res,o,R&&R.nq?0:w,x);};}
+{const _bt=botTick;botTick=function(){if(R&&R.nq&&R.p)Object.values(R.p).forEach(p=>{if(p.bot)p.bot=1;});_bt();};}
+setInterval(()=>{if(R&&R.nq&&R.p)Object.values(R.p).forEach(p=>{if(p.bot)p.bot=1;});},300);
 
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
