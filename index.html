@@ -82,7 +82,7 @@ body.myturn #app>.box:first-of-type::before{content:"🔵 YOUR TURN";background:
 .shim{animation:shim 7s ease-in-out infinite alternate}@keyframes shim{to{transform:translateX(-22px)}}.cl1{animation:cl 38s linear infinite}.cl2{animation:cl 50s linear infinite reverse}.cshadow{animation:cl 38s linear infinite}@keyframes cl{from{transform:translateX(-60px)}to{transform:translateX(80px)}}
 .zglow{animation:bgl 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}.ghost{animation:gb 2.6s ease-in-out infinite alternate}@keyframes gb{to{transform:translateY(-4px)}}
 .wedge{position:absolute;z-index:2;cursor:pointer;display:flex;align-items:center;justify-content:center}.wedge::after{content:"";border-radius:4px;background:#ffd84daa;box-shadow:0 0 10px #ffd84d;animation:pulse2 1s ease-in-out infinite alternate}
-.wedge.v::after{width:6px;height:86%}.wedge.h::after{height:6px;width:86%}.wedge:hover::after{background:#ffd84dcc}.wedge.pv::after{background:#f5a623;box-shadow:0 0 14px #f5a623;animation:none}.wedge.v.pv::after{width:8px;height:100%}.wedge.h.pv::after{height:8px;width:100%}
+.wedge.v::after{width:6px;height:86%}.wedge.h::after{height:6px;width:86%}.wedge:hover::after{background:#ffd84dcc}.wedge.brk::after{background:#ff5c6ccc;box-shadow:0 0 12px #ff5c6c}.wedge.pv::after{background:#f5a623;box-shadow:0 0 14px #f5a623;animation:none}.wedge.v.pv::after{width:8px;height:100%}.wedge.h.pv::after{height:8px;width:100%}
 @keyframes pulse2{from{opacity:.45}to{opacity:1}}
 .bossrow{border-color:#b8902a;background:linear-gradient(135deg,#2b2410,#3a2c08)}.zone{cursor:pointer}.zone:hover circle:first-child{stroke-width:4}
 .zl{font-size:9.5px;font-weight:700;fill:#fff;paint-order:stroke;stroke:#0008;stroke-width:3px}.zp{font-size:9px;font-weight:800;fill:#ffe066;paint-order:stroke;stroke:#0009;stroke-width:3px}
@@ -401,7 +401,7 @@ function wScore(g){const walls=new Set(arr(g.w)),regs=wRegions(walls),own={};let
 function wReach(g,from){const walls=new Set(arr(g.w)),occ=new Set();Object.values(g.pc).forEach(ps=>arr(ps).forEach(p=>occ.add(p)));occ.delete(from);
   const out=new Set([from]);let fr=[from];for(let s=0;s<2;s++){const nf=[];fr.forEach(c=>wNb(c).forEach(([n])=>{if(!walls.has(wk(c,n))&&!occ.has(n)&&!out.has(n)){out.add(n);nf.push(n);}}));fr=nf;}return out;}
 let W={sel:-1};
-function wRender(){clearInterval(tTick);const g=R.wg;g.pc=g.pc||{};const o=others()[0],A=R.host,col=id=>["🔴","🔵","🟢"][Math.max(0,arr(g.ord).indexOf(id))],myTurn=g.turn===me&&!g.end,walls=new Set(arr(g.w)),mypc=arr(g.pc[me]);
+function wRender(){clearInterval(tTick);const g=R.wg;g.pc=g.pc||{};const o=others()[0],A=R.host,col=id=>["🔴","🔵","🟢","🟡"][Math.max(0,arr(g.ord).indexOf(id))],myTurn=g.turn===me&&!g.end,walls=new Set(arr(g.w)),mypc=arr(g.pc[me]);
   const {sc}=wScore(g);
   if(g.end){ended=true;const d=settle(id=>sc[id]||0,"🧱 "+(sc[me]||0)+" vs "+(o?sc[o.id]||0:0)+" squares");
     app.innerHTML=rankBox(players().map(p=>({id:p.id,name:p.name,txt:(sc[p.id]||0)+" squares"})).sort((a,b)=>(sc[b.id]||0)-(sc[a.id]||0)),d,(sc[me]||0)>(o?sc[o.id]||0:0)?"🏆 You claimed more land!":(sc[me]||0)===(o?sc[o.id]||0:0)?"🤝 Draw":"💀 "+esc(o?o.name:"?")+" claimed more");endWire();}
@@ -427,7 +427,7 @@ function wRender(){clearInterval(tTick);const g=R.wg;g.pc=g.pc||{};const o=other
     const tk=()=>{const left=Math.ceil(lim-(Date.now()-t0)/1000);$("tm").textContent=Math.max(0,left)+"s";if(left<=0&&myTurn)wAns(-1);};tk();tTick=setInterval(tk,250);}}
 function wAns(k){const g=R.wg;if(!g||g.turn!==me||g.ph!=="q"||E.wa===g.n)return;E.wa=g.n;clearInterval(tTick);const qid=bIds()[g.n%400],ok=k===Q[qid].a;W.sel=-1;
   const o_=others()[0];api("wg","PUT",ok?Object.assign({},g,{ph:"move",mv:-1,last:{pid:me,qid,ok}}):Object.assign({},g,{turn:wNext(g,me),ph:"q",n:g.n+1,mv:-1,t:g.t+1,end:g.t+1>=wMax(g),last:{pid:me,qid,ok}}));}
-function wWall(a,b){const g=R.wg;if(!g||g.turn!==me||g.ph!=="wall")return;const w=arr(g.w).slice();if(a>=0)w.push(wk(a,b));const ng=Object.assign({},g,{w,turn:wNext(g,me),ph:"q",n:g.n+1,mv:-1,t:g.t+1});W.sel=-1;
+function wWall(a,b){const g=R.wg;if(!g||g.turn!==me||g.ph!=="wall")return;const w=arr(g.w).slice();if(a>=0)w.push(wk(a,b));const ng=Object.assign({},g,{w,turn:wNext(g,me),ph:"q",n:g.n+1,mv:-1,t:g.t+1,wc:wcInc(g,me,a>=0?1:0)});W.sel=-1;
   const s=wScore(ng);if(s.over||ng.t>=wMax(g))ng.end=true;api("wg","PUT",ng);}
 
 /* ===== batch 3: lobby redesign + profile (name only) saved in Firebase (2026-12-11) ===== */
@@ -591,7 +591,7 @@ function botTick(){if(!R||!R.start||R.host!==me||!R.p)return;const m=R.mode||"du
       if(g.ph==="q"){const qid=bIds()[g.n%400],ok=bPick(Q[qid],acc)===Q[qid].a;api("wg","PUT",ok?Object.assign({},g,{ph:"move",mv:-1,last:{pid:id,qid,ok}}):Object.assign({},g,{turn:wNext(g,id),ph:"q",n:g.n+1,mv:-1,t:g.t+1,end:g.t+1>=wMax(g),last:{pid:id,qid,ok}}));}
       else if(g.ph==="move"){const pc0=mine[Math.floor(Math.random()*mine.length)],rs=[...wReach(g,pc0)],to=rs[Math.floor(Math.random()*rs.length)];const pc=Object.assign({},g.pc);pc[id]=mine.map(p=>p===pc0?to:p);api("wg","PUT",Object.assign({},g,{pc,ph:"wall",mv:to}));}
       else{const base=g.mv>=0?g.mv:mine[Math.floor(Math.random()*mine.length)],opts=wNb(base).filter(([n])=>!walls.has(wk(base,n))),w=arr(g.w).slice();
-        if(opts.length){const pk=opts[Math.floor(Math.random()*opts.length)];w.push(wk(base,pk[0]));}const ng=Object.assign({},g,{w,turn:wNext(g,id),ph:"q",n:g.n+1,mv:-1,t:g.t+1});if(wScore(ng).over||ng.t>=wMax(g))ng.end=true;api("wg","PUT",ng);}}});}
+        if(opts.length){const pk=opts[Math.floor(Math.random()*opts.length)];w.push(wk(base,pk[0]));}const ng=Object.assign({},g,{w,turn:wNext(g,id),ph:"q",n:g.n+1,mv:-1,t:g.t+1,wc:wcInc(g,id,1)});if(wScore(ng).over||ng.t>=wMax(g))ng.end=true;api("wg","PUT",ng);}}});}
 setInterval(botTick,400);
 /* lobby: add-bot buttons + auto start for "Play a bot" */
 {const _lobby=lobby;lobby=function(){_lobby();if(!R||R.host!==me||R.start)return;const cap=MAXP[R.mode||"duel"]||2,ps=players();
@@ -758,10 +758,10 @@ function wInit(){const A=R.host,ps=players(),ord=[A].concat(ps.filter(p=>p.id!==
 {const _bt=botTick;botTick=function(){if(R&&R.wg&&R.wg.N)WN=R.wg.N;_bt();};}
 const wPlaced=g=>arr(g.ord).reduce((a,id)=>a+arr((g.pc||{})[id]).length,0);
 function wPlace(g,id,c){const pc=Object.assign({},g.pc||{});pc[id]=arr(pc[id]).concat([c]);const ng=Object.assign({},g,{pc});
-  if(wPlaced(ng)>=arr(g.ord).length*2){ng.ph="q";ng.turn=arr(g.ord)[0];}else ng.turn=wNext(g,id);api("wg","PUT",ng);}
+  if(wPlaced(ng)>=arr(g.ord).length*(g.tk||2)){ng.ph="q";ng.turn=arr(g.ord)[0];}else ng.turn=wNext(g,id);api("wg","PUT",ng);}
 {const _wr=wRender;wRender=function(){if(R&&R.wg&&R.wg.N)WN=R.wg.N;_wr();const g=R.wg;if(!g||g.ph!=="place"||g.end)return;
   const occ=new Set();Object.values(g.pc||{}).forEach(ps=>arr(ps).forEach(p=>occ.add(p)));const mine=arr((g.pc||{})[me]).length;
-  const t=document.querySelector("#app .top b");if(t)t.textContent=g.turn===me?"Place your piece "+(mine+1)+" of 2: tap any empty square":(esc((R.p[g.turn]||{}).name||"")+" is placing a piece…");
+  const t=document.querySelector("#app .top b");if(t)t.textContent=g.turn===me?"Place your piece "+(mine+1)+" of "+(g.tk||2)+": tap any empty square":(esc((R.p[g.turn]||{}).name||"")+" is placing a piece…");
   if(g.turn===me)document.querySelectorAll("#wb [data-c]").forEach(d=>{const c=+d.dataset.c;if(!occ.has(c)){d.style.background="#1c2a1c";d.onclick=()=>{if(R.wg.turn===me&&R.wg.ph==="place")wPlace(R.wg,me,c);};}});};}
 /* bots place their pieces */
 let wBotT=0;setInterval(()=>{const g=R&&R.wg;if(!g||g.ph!=="place"||g.end||R.host!==me||!isBot(g.turn))return;if(!wBotT){wBotT=Date.now()+1200;return;}if(Date.now()<wBotT)return;wBotT=0;
@@ -882,7 +882,7 @@ let DBT={};setInterval(()=>{if(!R||!R.start||R.host!==me)return;const m=R.mode,s
 const BOARD=["ttt","bship","wall","wall2","dots","snake"];
 /* create rooms: wall2 is a Wall Go room with v2 options */
 function roomExtra(){return{mode:selMode==="wall2"?"wall":selMode,v2:selMode==="wall2",nq:!!($("nq")&&$("nq").checked&&BOARD.includes(selMode))};}
-{const _wi=wInit;wInit=function(){if(!R.v2){R.wn=7;}const o=_wi();if(!R.v2){o.wg.ord=o.wg.ord.slice(0,2);}return o;};}
+{const _wi=wInit;wInit=function(){if(!R.v2){R.wn=7;}const o=_wi();return o;};}
 {const _h=home;home=function(){_h();const mk=$("mk");if(!mk)return;const ck=document.createElement("label");ck.className="ck";ck.id="nql";ck.style.cssText="font-size:13px;margin:4px 0;display:block";
   ck.innerHTML='<input type="checkbox" id="nq"> 🎲 Just the game (no questions, no aura)';const ql=document.querySelector(".qfline")||mk;ql.before(ck);
   const vis=()=>{ck.style.display=BOARD.includes(selMode)?"":"none";const wo=$("wopt");if(wo){wo.style.display=selMode==="wall2"||selMode==="wall"?"":"none";const wn=$("wn");if(wn)wn.parentNode.style.display=selMode==="wall2"?"":"none";}};vis();document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",vis));};}
@@ -1239,7 +1239,54 @@ let WB={};
   const key=g.n+g.ph;if(WB.key!==key){WB={key,t:Date.now()+rnd(1500,3500),plan:WB.plan&&WB.plan.n0===g.n?WB.plan:null};return;}if(Date.now()<WB.t)return;WB.t=Infinity;
   if(g.ph==="move"){const smart=acc>.8||Math.random()<.6,p=smart?wPlan(g,id):null;if(!p)return _bt();p.n0=g.n;WB.plan=p;const pc=Object.assign({},g.pc);pc[id]=arr(g.pc[id]).map(x=>x===p.pc0?p.to:x);api("wg","PUT",Object.assign({},g,{pc,ph:"wall",mv:p.to}));return;}
   let p=WB.plan;const walls=new Set(arr(g.w)),base=g.mv;if(!p||p.n0!==g.n||p.to!==base||walls.has(wk(base,p.n))){p=null;let bv=-1e9;wNb(base).filter(([n])=>!walls.has(wk(base,n))).forEach(([n])=>{const v=wEval(Object.assign({},g,{w:arr(g.w).concat([wk(base,n)])}),id);if(v>bv){bv=v;p={n};}});}
-  if(!p)return _bt();const w=arr(g.w).concat([wk(base,p.n)]),ng=Object.assign({},g,{w,turn:wNext(g,id),ph:"q",n:g.n+1,mv:-1,t:g.t+1});if(wScore(ng).over||ng.t>=wMax(g))ng.end=true;WB.plan=null;api("wg","PUT",ng);};}
+  if(!p)return _bt();const w=arr(g.w).concat([wk(base,p.n)]),ng=Object.assign({},g,{w,turn:wNext(g,id),ph:"q",n:g.n+1,mv:-1,t:g.t+1,wc:wcInc(g,id,1)});if(wScore(ng).over||ng.t>=wMax(g))ng.end=true;WB.plan=null;api("wg","PUT",ng);};}
+
+/* ===== batch 16: Wall Go 2 = the real Wall Go rules (+ answer gate) =====
+   2 players: 4 tokens each, 3-4 players: 2 each. Everyone places tokens first. 20 walls each.
+   Move one token up to 2, then a wall next to it. Ends when every token is sealed in with only its owner's tokens.
+   Most squares wins; tie = biggest single zone. One-time Wall Breaker: remove a wall touching one of your tokens. */
+const WMAXW=20;
+function wcInc(g,id,k){const o=Object.assign({},g.wc||{});o[id]=(o[id]||0)+k;return o;}
+const wLeft=(g,id)=>g.v2r?WMAXW-((g.wc||{})[id]||0):99;
+Object.assign(MAXP,{wall:4});
+{const w=MODEINFO.find(m=>m[0]==="wall2");if(w){w[3]="■ square pieces move 2, ● round pieces move 1 any way (diagonals too). Place pieces first, 20 walls each, one Wall Breaker.";w[4]="2-4";}}
+{const _wi=wInit;wInit=function(){const o=_wi();const g=o.wg,A=R.host,ps=players();g.ord=[A].concat(ps.filter(p=>p.id!==A).map(p=>p.id)).slice(0,4);
+  g.tk=g.ord.length===2?4:2;g.pc={};g.ph="place";g.max=R.v2?400:Math.max(60,30*g.ord.length);if(R.v2){g.v2r=true;g.wc={};}return o;};}
+{const w=MODEINFO.find(m=>m[0]==="wall");if(w){w[3]="Place your pieces, then answer right to move up to 2 + build a wall. Wrong = turn skipped.";w[4]="2-4";}}
+{const _h=home;home=function(){_h();const c=$("wpl");if(c&&c.parentNode)c.parentNode.style.display="none";};}
+{const _o=wRender;wRender=function(){_o();const g=R&&R.wg;if(!g||!g.v2r)return;const box=document.querySelector("#app .box");if(!box)return;
+  const info=document.createElement("p");info.className="dim";info.style.cssText="margin:2px 0;font-size:13px";
+  info.textContent=arr(g.ord).map(id=>(id===me?"You":(R.p[id]||{}).name||"?")+" 🧱"+wLeft(g,id)+((g.wbu||{})[id]?"":" 🔨")).join(" · ")+"  (walls left, 🔨 = Wall Breaker unused)";
+  const wb=$("wb");if(wb)wb.before(info);box.querySelectorAll("p.dim").forEach(x=>{if(/turn \d+\/400/.test(x.textContent))x.innerHTML=x.innerHTML.replace(/ · turn \d+\/400/,"");});if(g.end)return;const my=g.turn===me,ww=$("wwall");
+  if(my&&g.ph==="wall"&&wLeft(g,me)<=0){document.querySelectorAll(".wedge").forEach(e=>e.remove());if(ww){ww.innerHTML="";const b=document.createElement("button");b.className="btn p";b.textContent="Out of walls: end turn";b.onclick=()=>wWall(-1,-1);ww.appendChild(b);}
+    const t=document.querySelector("#app .top b");if(t)t.textContent="You have no walls left";}
+  if(my&&g.ph==="move"&&!(g.wbu||{})[me]&&ww){const mine=arr(g.pc[me]),near=arr(g.w).filter(k=>k!=="x"&&k.split("_").map(Number).some(c=>mine.includes(c)));
+    if(near.length){const b=document.createElement("button");b.className="btn";b.textContent=WBK?"Cancel Wall Breaker":"🔨 Wall Breaker (1 use)";b.onclick=()=>{WBK=!WBK;wRender();};ww.appendChild(b);}
+    if(WBK&&wb){wb.style.position="relative";const N=WN,pct=v=>(v/N*100)+"%";const t=document.querySelector("#app .top b");if(t)t.textContent="🔨 Tap a red wall next to your token to smash it";
+      near.forEach(k=>{const [a,c]=k.split("_").map(Number),ra=Math.floor(a/N),ka=a%N,rc=Math.floor(c/N),kc=c%N,d=document.createElement("div");d.className="wedge brk";
+        if(ra===rc){Object.assign(d.style,{left:"calc("+pct(Math.max(ka,kc))+" - 13px)",top:pct(ra),width:"26px",height:pct(1)});d.classList.add("v");}else{Object.assign(d.style,{top:"calc("+pct(Math.max(ra,rc))+" - 13px)",left:pct(ka),height:"26px",width:pct(1)});d.classList.add("h");}
+        d.onclick=e=>{e.stopPropagation();WBK=false;const g2=R.wg;api("wg","PUT",Object.assign({},g2,{w:arr(g2.w).filter(x=>x!==k),wbu:Object.assign({},g2.wbu||{},{[me]:true}),last:{pid:me,qid:g2.last?g2.last.qid:0,ok:true}}));toast("💥 Wall smashed!");};wb.appendChild(d);});}}};}
+let WBK=false;
+/* bots with no walls left just end their turn */
+{const _bt=botTick;botTick=function(){const g=R&&R.wg;if(g&&g.v2r&&R.mode==="wall"&&!g.end&&R.host===me&&isBot(g.turn)&&g.ph==="wall"&&wLeft(g,g.turn)<=0){const id=g.turn,ng=Object.assign({},g,{turn:wNext(g,id),ph:"q",n:g.n+1,mv:-1,t:g.t+1});if(wScore(ng).over)ng.end=true;api("wg","PUT",ng);return;}_bt();};}
+/* tie-break: biggest single sealed zone */
+{const _st=settle;settle=function(score,lbl){const g=R&&R.wg;if(!(R&&R.mode==="wall"&&g&&g.v2r))return _st(score,lbl);const walls=new Set(arr(g.w)),big={};
+  wRegions(walls).forEach(cells=>{const ids=new Set();Object.entries(g.pc).forEach(([id,ps])=>arr(ps).forEach(p=>{if(cells.includes(p))ids.add(id);}));if(ids.size===1){const id=[...ids][0];big[id]=Math.max(big[id]||0,cells.length);}});
+  return _st(id=>score(id)+(big[id]||0)/1000,lbl);};}
+/* Wall Go 2 piece types: first half of your tokens are ■ square (up to 2 squares, up/down/left/right, any combo),
+   the rest are ● round (exactly 1 square in any of 8 directions; a diagonal needs an open corner path). Change WTYPE/wReach to tweak. */
+const WTYPE=(g,id,i)=>i<(g.tk||2)/2?"r":"h";
+{const _rc=wReach;wReach=function(g,from){if(!g.v2r)return _rc(g,from);const N=WN,walls=new Set(arr(g.w)),occ=new Set();Object.values(g.pc||{}).forEach(ps=>arr(ps).forEach(p=>occ.add(p)));occ.delete(from);
+  let owner=null,idx=-1;Object.entries(g.pc||{}).forEach(([id,ps])=>{const j=arr(ps).indexOf(from);if(j>=0){owner=id;idx=j;}});const out=new Set([from]),r=Math.floor(from/N),k=from%N;
+  const step=(c,dr,dk)=>{const rr=Math.floor(c/N)+dr,kk=c%N+dk;if(rr<0||kk<0||rr>=N||kk>=N)return -1;const n=rr*N+kk;return walls.has(wk(c,n))?-1:n;};
+  if(WTYPE(g,owner,idx)==="r")return _rc(g,from);
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dk])=>{const n=step(from,dr,dk);if(n>=0&&!occ.has(n))out.add(n);});
+  [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([dr,dk])=>{const a=step(from,dr,0),b=step(from,0,dk);const viaA=a>=0&&step(a,0,dk)>=0,viaB=b>=0&&step(b,dr,0)>=0;
+    const rr=r+dr,kk=k+dk;if(rr<0||kk<0||rr>=N||kk>=N)return;const n=rr*N+kk;if((viaA||viaB)&&!occ.has(n))out.add(n);});
+  return out;};}
+{const _o=wRender;wRender=function(){_o();const g=R&&R.wg;if(!g||!g.v2r)return;const SQ=["🟥","🟦","🟩","🟨"];
+  Object.entries(g.pc||{}).forEach(([id,ps])=>arr(ps).forEach((c,i)=>{if(WTYPE(g,id,i)!=="r")return;const d=document.querySelector(`#wb [data-c="${c}"]`);if(d)d.textContent=SQ[Math.max(0,arr(g.ord).indexOf(id))];}));
+  const t=document.querySelector("#app .top b");if(t&&g.turn===me&&g.ph==="place"){const n=arr((g.pc||{})[me]).length;t.textContent+=n<(g.tk||2)/2?" (■ square: moves up to 2, no diagonals)":" (● round: moves 1 in any direction, diagonals too)";}};}
 
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
