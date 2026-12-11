@@ -79,6 +79,8 @@ body.myturn #app>.box:first-of-type::before{content:"🔵 YOUR TURN";background:
 .dbsvg{width:100%;display:block}.dbl{stroke:#2a2f3d;stroke-width:7;stroke-linecap:round;transition:stroke .2s var(--ease)}.dbl.on{stroke:#e8eaf0;animation:dl .35s var(--ease)}.dbl.can{stroke:#4a5578;cursor:pointer;stroke-dasharray:4 6}.dbl.can:hover{stroke:#ffd84d;stroke-dasharray:none}
 @keyframes dl{from{stroke:#ffd84d;stroke-width:11}}.dbbox{animation:popIn .35s var(--ease)}.snsvg{width:100%;display:block;border-radius:10px}.sntok{transition:cx .6s var(--ease),cy .6s var(--ease)}
 .die{font-size:22px;font-weight:800;text-align:center;animation:roll .6s var(--ease)}@keyframes roll{0%{transform:rotate(-200deg) scale(.4);opacity:0}100%{transform:none}}
+.shim{animation:shim 7s ease-in-out infinite alternate}@keyframes shim{to{transform:translateX(-22px)}}.cl1{animation:cl 38s linear infinite}.cl2{animation:cl 50s linear infinite reverse}.cshadow{animation:cl 38s linear infinite}@keyframes cl{from{transform:translateX(-60px)}to{transform:translateX(80px)}}
+.zglow{animation:bgl 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}.ghost{animation:gb 2.6s ease-in-out infinite alternate}@keyframes gb{to{transform:translateY(-4px)}}
 .bossrow{border-color:#b8902a;background:linear-gradient(135deg,#2b2410,#3a2c08)}.zone{cursor:pointer}.zone:hover circle:first-child{stroke-width:4}
 .zl{font-size:9.5px;font-weight:700;fill:#fff;paint-order:stroke;stroke:#0008;stroke-width:3px}.zp{font-size:9px;font-weight:800;fill:#ffe066;paint-order:stroke;stroke:#0009;stroke-width:3px}
 .zlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px;margin:12px 0}.zrow{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--tx);font:inherit;cursor:pointer;text-align:left}.zdot{width:12px;height:12px;border-radius:50%}
@@ -646,28 +648,33 @@ function mapView(){clearInterval(tick);clearInterval(kTick);clearInterval(tTick)
    <div class="mapw"><svg viewBox="0 0 400 370" id="isl">
     <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2742"/><stop offset="1" stop-color="#1d5f8c"/></linearGradient>
      <radialGradient id="sand" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#5a8f4a"/><stop offset=".75" stop-color="#3b7040"/><stop offset=".95" stop-color="#d8c58a"/></radialGradient>
-     <linearGradient id="cliff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6a3e"/><stop offset="1" stop-color="#3a2a18"/></linearGradient>
+     <radialGradient id="halo" cx="50%" cy="55%" r="55%"><stop offset="0" stop-color="#3fa9d8" stop-opacity=".55"/><stop offset="1" stop-color="#3fa9d8" stop-opacity="0"/></radialGradient><radialGradient id="sun" cx="85%" cy="5%" r="45%"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient><linearGradient id="cliff2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c4428"/><stop offset="1" stop-color="#22180d"/></linearGradient><radialGradient id="zg"><stop offset="0" stop-color="#7dffb0" stop-opacity=".7"/><stop offset="1" stop-color="#7dffb0" stop-opacity="0"/></radialGradient><linearGradient id="cliff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6a3e"/><stop offset="1" stop-color="#3a2a18"/></linearGradient>
      <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe27a"/><stop offset=".5" stop-color="#f5b81f"/><stop offset="1" stop-color="#b07d0c"/></linearGradient><radialGradient id="bg"><stop offset="0" stop-color="#ffd84d" stop-opacity=".55"/><stop offset="1" stop-color="#ffd84d" stop-opacity="0"/></radialGradient><linearGradient id="side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".15"/><stop offset=".5" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient></defs>
-    <rect width="400" height="370" fill="url(#sea)"/>
+    <rect width="400" height="370" fill="url(#sea)"/><ellipse cx="200" cy="200" rx="260" ry="175" fill="url(#halo)"/><g class="shim" stroke="#cfeeff" stroke-width="1" opacity=".18" fill="none">${[40,90,140,190,240,290,340].map((y,i)=>`<path d="M${i%2?0:20} ${y} q25 -6 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0"/>`).join("")}</g>
     <g class="waves" opacity=".3" stroke="#bfe6ff" fill="none" stroke-width="1.2"><path d="M14 40 q10 -5 20 0 t20 0"/><path d="M330 272 q10 -5 20 0 t20 0"/><path d="M24 262 q10 -5 20 0 t20 0"/><path d="M340 34 q10 -5 20 0 t20 0"/><path d="M180 290 q10 -5 20 0 t20 0"/></g>
     <ellipse cx="200" cy="200" rx="192" ry="120" fill="#000" opacity=".28"/><ellipse cx="352" cy="338" rx="42" ry="17" fill="#000" opacity=".3"/><ellipse cx="352" cy="341" rx="38" ry="15" fill="#3a2a18"/><ellipse cx="352" cy="333" rx="38" ry="15" fill="#c9b27a"/><ellipse cx="352" cy="333" rx="30" ry="11" fill="#4d7a45"/>
-    <g transform="translate(0,48) scale(1,.72)"><path transform="translate(0,34)" d="M55 75 C110 18 260 12 330 52 C395 92 398 230 350 280 C300 330 140 335 80 300 C10 262 5 125 55 75 Z" fill="url(#cliff)"/>
+    <g transform="translate(0,48) scale(1,.72)"><path transform="translate(0,46)" d="M55 75 C110 18 260 12 330 52 C395 92 398 230 350 280 C300 330 140 335 80 300 C10 262 5 125 55 75 Z" fill="url(#cliff2)"/><path transform="translate(0,34)" d="M55 75 C110 18 260 12 330 52 C395 92 398 230 350 280 C300 330 140 335 80 300 C10 262 5 125 55 75 Z" fill="url(#cliff)"/>
      <path d="M55 75 C110 18 260 12 330 52 C395 92 398 230 350 280 C300 330 140 335 80 300 C10 262 5 125 55 75 Z" fill="url(#sand)" stroke="#f0dea4" stroke-width="3"/></g>
+    ${TREES.map(([x,y,k])=>`<g transform="translate(${x},${y}) scale(${k})"><ellipse cx="3" cy="1" rx="7" ry="3" fill="#000" opacity=".3"/><rect x="-1.2" y="-5" width="2.4" height="5" fill="#5a3d1e"/><path d="M0 -20 L7 -4 L-7 -4Z" fill="#2c6a35"/><path d="M0 -20 L7 -4 L0 -4Z" fill="#1f5128"/></g>`).join("")}
+    <g class="cshadow" opacity=".18"><ellipse cx="90" cy="150" rx="40" ry="12"/><ellipse cx="270" cy="230" rx="48" ry="14"/></g>
     ${ZN.map((z,i)=>i).sort((a,b)=>ZPOS[a][1]-ZPOS[b][1]).map(i=>{const z=ZN[i],[x,y0]=ZPOS[i],y=Math.round(y0*.72+48),s=st[i],seen=s.r+s.w,pct=s.n?Math.round(s.r/s.n*100):0,h=Math.round(8+pct/100*26),em=z[1].split(" ")[0],nm=z[1].split(" ").slice(1).join(" "),c=zCol(s);
       return `<g class="zone" data-z="${i}" transform="translate(${x},${y})"><ellipse cx="4" cy="3" rx="22" ry="9" fill="#000" opacity=".35"/>
        <rect x="-20" y="${-h}" width="40" height="${h}" fill="${c}"/><rect x="-20" y="${-h}" width="40" height="${h}" fill="url(#side)"/><ellipse cy="0" rx="20" ry="8" fill="${c}"/><ellipse cy="0" rx="20" ry="8" fill="#000" opacity=".45"/>
-       <ellipse cy="${-h}" rx="20" ry="8" fill="${c}" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>
+       ${pct>=50?`<ellipse class="zglow" cy="${-h}" rx="30" ry="14" fill="url(#zg)"/>`:""}<ellipse class="ztop" cy="${-h}" rx="20" ry="8" fill="${c}" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><ellipse cx="-6" cy="${-h-2}" rx="8" ry="3" fill="#fff" opacity=".25"/>
        <text y="${-h-4}" text-anchor="middle" font-size="19">${em}</text><text y="20" text-anchor="middle" class="zl">${esc(nm)}</text><text y="${-h-24}" text-anchor="middle" class="zp">${seen?pct+"%":"new"}</text></g>`;}).join("")}
-    ${(()=>{const s=zStat(-1),seen=s.r+s.w,pct=s.n?Math.round(s.r/s.n*100):0;return `<g class="zone boss" data-z="-1" transform="translate(200,182)"><ellipse cx="5" cy="4" rx="30" ry="12" fill="#000" opacity=".4"/>
-       <ellipse class="bglow" cy="-30" rx="46" ry="46" fill="url(#bg)"/>
-       <rect x="-26" y="-58" width="52" height="58" fill="url(#gold)"/><rect x="-26" y="-58" width="52" height="58" fill="url(#side)" opacity=".7"/><ellipse rx="26" ry="10" fill="#7a5a10"/>
-       <ellipse cy="-58" rx="26" ry="10" fill="#ffe27a" stroke="#fff6c9" stroke-width="2"/>
+    <rect width="400" height="370" fill="url(#sun)" pointer-events="none"/>
+    <g class="clouds" pointer-events="none" opacity=".75"><g class="cl1"><ellipse cx="60" cy="40" rx="30" ry="10" fill="#fff"/><ellipse cx="78" cy="34" rx="18" ry="10" fill="#fff"/><ellipse cx="46" cy="36" rx="14" ry="8" fill="#fff"/></g><g class="cl2"><ellipse cx="300" cy="300" rx="34" ry="10" fill="#fff"/><ellipse cx="318" cy="293" rx="20" ry="10" fill="#fff"/></g></g>
+    ${(()=>{const s=zStat(-1),seen=s.r+s.w,pct=s.n?Math.round(s.r/s.n*100):0;return `<g class="zone boss" data-z="-1" transform="translate(200,196)"><ellipse cx="5" cy="4" rx="30" ry="12" fill="#000" opacity=".4"/>
+       <ellipse class="bglow" cy="-22" rx="46" ry="46" fill="url(#bg)"/>
+       <rect x="-26" y="-44" width="52" height="44" fill="url(#gold)"/><rect x="-26" y="-44" width="52" height="44" fill="url(#side)" opacity=".7"/><ellipse rx="26" ry="10" fill="#7a5a10"/>
+       <ellipse class="ztop" cy="-44" rx="26" ry="10" fill="#ffe27a" stroke="#fff6c9" stroke-width="2"/>
        <g class="spark"><text x="-36" y="-70" font-size="11">✨</text><text x="28" y="-40" font-size="10">✨</text><text x="-30" y="-14" font-size="9">✨</text></g>
-       <text y="-64" text-anchor="middle" font-size="24">👑</text><text y="24" text-anchor="middle" class="zl" style="font-size:11px;fill:#ffe27a">BOSS: exam favourites</text><text y="-92" text-anchor="middle" class="zp">${seen?pct+"%":ZPOOL[-1].length+" Qs"}</text></g>`;})()}
+       <text y="-50" text-anchor="middle" font-size="22">👑</text><text y="22" text-anchor="middle" class="zl" style="font-size:11px;fill:#ffe27a">BOSS</text><text y="-76" text-anchor="middle" class="zp">${seen?pct+"%":ZPOOL[-1].length+" Qs"}</text></g>`;})()}
    </svg></div>
    <div class="zlist"><button class="zrow bossrow" data-z="-1"><span style="font-size:20px">👑</span><span style="flex:1"><b>Boss Lair</b><br><span class="dim" style="font-size:12px">Only questions on recent finals (2021+) that repeat</span></span><span class="dim">✅${zStat(-1).r} ❌${zStat(-1).w} / ${ZPOOL[-1].length}</span></button>${ZN.map((z,i)=>{const s=st[i];return`<button class="zrow" data-z="${i}"><span class="zdot" style="background:${zCol(s)}"></span><span style="flex:1">${esc(z[1])}</span><span class="dim">✅${s.r} ❌${s.w} / ${s.n}</span></button>`;}).join("")}</div>`;
   document.querySelectorAll("[data-z]").forEach(g=>g.onclick=()=>practice(+g.dataset.z));
   const sv=$("isl"),mw=sv.parentNode;mw.onpointermove=e=>{const r=mw.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;sv.style.transform=`rotateX(${(-dy*8).toFixed(1)}deg) rotateY(${(dx*8).toFixed(1)}deg)`;};mw.onpointerleave=()=>sv.style.transform="";}
+const TREES=(()=>{let sd=7;const r=()=>(sd=(sd*9301+49297)%233280)/233280,out=[];for(let t=0;t<80&&out.length<26;t++){const x=40+r()*320,y0=40+r()*270;const inIsl=((x-200)/165)**2+((y0-170)/135)**2<.85;if(!inIsl)continue;if(ZPOS.some(([a,b])=>Math.hypot(a-x,b-y0)<36)||Math.hypot(200-x,182/.72-48/.72-y0)<40)continue;out.push([Math.round(x),Math.round(y0*.72+48),(.7+r()*.5).toFixed(2)]);}return out.sort((a,b)=>a[1]-b[1]);})();
 let PR=null;
 function practice(z){const m=MQ(),ids=ZPOOL[z].slice(),sh=a=>a.map(id=>[id,Math.pow(Math.random(),1/(BANK.W[id]||1))]).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
   const miss=sh(ids.filter(id=>m[id]===0)),fresh=sh(ids.filter(id=>m[id]===undefined)),ok=sh(ids.filter(id=>m[id]===1));
@@ -885,6 +892,20 @@ function roomExtra(){return{mode:selMode==="wall2"?"wall":selMode,v2:selMode==="
 {const _eb=endBox;endBox=function(res,o,w,x){return _eb(res,o,R&&R.nq?0:w,x);};}
 {const _bt=botTick;botTick=function(){if(R&&R.nq&&R.p)Object.values(R.p).forEach(p=>{if(p.bot)p.bot=1;});_bt();};}
 setInterval(()=>{if(R&&R.nq&&R.p)Object.values(R.p).forEach(p=>{if(p.bot)p.bot=1;});},300);
+
+/* ===== batch 13: 👻 rival ghosts on the Study Map ===== */
+let GH=null,GHt=0;
+async function ghLoad(){if(GH&&Date.now()-GHt<60000)return GH;const p=prof(),mine=p?p.h:null;let names=[];try{names=Object.keys(await fb("prof",undefined)||{});}catch(e){return GH=[];}
+  names=names.filter(n=>n!==mine).slice(0,12);const out=[];
+  await Promise.all(names.map(async n=>{try{const [nm,mq]=await Promise.all([fb("prof/"+n+"/name"),fb("prof/"+n+"/mq")]);if(!mq)return;const m=JSON.parse(mq);out.push({name:nm||n,m});}catch(e){}}));
+  GHt=Date.now();return GH=out;}
+function ghPaint(){const sv=$("isl");if(!sv||!GH)return;const m0=MQ(),ns="http://www.w3.org/2000/svg";sv.querySelectorAll(".ghost").forEach(g=>g.remove());
+  const lead=[];ZN.forEach((_,z)=>{const mine=zStat(z,m0);let best=null;GH.forEach(r=>{const s=zStat(z,r.m);if(s.r>mine.r&&(!best||s.r>best.s.r))best={r,s};});if(best)lead.push([z,best]);});
+  lead.forEach(([z,b])=>{const g=sv.querySelector(`.zone[data-z="${z}"]`);if(!g)return;const top=g.querySelector(".ztop"),cy=top?+top.getAttribute("cy"):-20,e=document.createElementNS(ns,"g");e.setAttribute("class","ghost");
+    e.innerHTML=`<g transform="translate(18,${cy-14})"><circle r="9" fill="#d6dcff" opacity=".85" stroke="#fff"/><text y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#2a2f50"></text><title></title></g>`;
+    e.querySelector("text").textContent=String(b.r.name).slice(0,1).toUpperCase();e.querySelector("title").textContent="👻 "+b.r.name+": "+b.s.r+" right here";g.appendChild(e);});
+  const box=$("ghbox");if(box){box.innerHTML=GH.length?`<b>👻 Rival ghosts</b> <span class="dim" style="font-size:12px">A ghost on a zone = someone has more right answers there than you.</span>`+(lead.length?lead.map(([z,b])=>`<div class="pl"><span>${esc(ZN[z][1])}</span><span>👻 ${esc(b.r.name)} ✅${b.s.r} vs you ✅${zStat(z,m0).r}</span></div>`).join(""):`<p class="dim">You lead every zone. 👑</p>`):`<span class="dim">👻 No rivals yet. When friends save a name and practise, their ghosts show up here.</span>`;}}
+{const _m=mapView;mapView=function(){_m();const zl=document.querySelector(".zlist");if(zl){const b=document.createElement("div");b.className="box";b.id="ghbox";b.innerHTML='<span class="dim">👻 Loading rival ghosts…</span>';zl.before(b);}ghLoad().then(ghPaint);};}
 
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
