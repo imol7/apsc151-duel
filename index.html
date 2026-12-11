@@ -37,6 +37,11 @@ body{background:#0b0d14;background-image:radial-gradient(600px 400px at 10% 0%,#
 .mode:hover{transform:translateY(-2px)}.mode.on{border-color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent)}
 .mode .mi{font-size:30px}.mode .md{font-size:12.5px;color:#c4c9d6;line-height:1.35}.mode .mp{font-size:11px;color:var(--dim);margin-top:auto}
 .big2{width:100%;font-size:18px;padding:14px;margin-top:6px;border:0}.ck{display:flex;gap:6px;align-items:center}
+.popfx{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-size:42px;font-weight:900;color:#fff;text-shadow:0 4px 18px #000,0 0 30px #ffb02e;pointer-events:none;z-index:9;animation:pop 1.1s ease-out forwards;white-space:nowrap}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-110%) scale(1)}}
+.kspin{animation:ksp .5s linear infinite}@keyframes ksp{to{transform:rotate(360deg)}}
+.flame{animation:fl .15s ease-in-out infinite alternate}@keyframes fl{to{opacity:.4;rx:14px}}
+.itembtn{animation:glow 1s ease-in-out infinite alternate}@keyframes glow{to{box-shadow:0 0 18px #ffd84d}}
 .btn{transition:transform .08s}.btn:active{transform:scale(.97)}
 </style></head><body><div class="wrap">
 <div class="topbar"><button id="back" class="btn" style="display:none" onclick="goBack()">← Lobby</button><h1>⚔️ APSC 151 Arena</h1></div>
@@ -450,6 +455,57 @@ function opp(){return others()[0];}
 function enter(){location.hash=room;R=null;listen();app.innerHTML=`<div class="box dim">Connecting…</div>`;$("back").style.display="";}
 function goBack(){const live=R&&R.start&&!ended&&!(game&&game.end);if(live&&!confirm("Leave this game? It keeps going without you."))return;
   if(R&&!R.start&&R.host!==me)api("p/"+me,"DELETE");$("back").style.display="none";home();}
+
+/* ===== batch 4: Quiz Kart visual overhaul (top-down track, animated karts, pop-ups, podium) ===== */
+const KCOL=["#ff3b5c","#3fb6ff","#2ecc71","#f5c518","#c58bff","#ff8a3c"];
+const KPATH="M200,32 H318 A78,78 0 0 1 318,188 H82 A78,78 0 0 1 82,32 Z";
+let KV={prev:{},len:0};
+function popFx(txt){const d=document.createElement("div");d.className="popfx";d.textContent=txt;document.body.appendChild(d);setTimeout(()=>d.remove(),1100);}
+function kartTrack(){const t=$("trk");if(!t||!K)return;const ps=players();
+  if(!$("ksvg")){t.innerHTML=`<svg id="ksvg" viewBox="0 0 400 220" style="width:100%;display:block;border-radius:14px;background:radial-gradient(circle at 50% 50%,#2f7a3a,#1d5226)">
+    <defs><pattern id="chk" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><rect width="3" height="3" fill="#111"/><rect x="3" y="3" width="3" height="3" fill="#111"/></pattern>
+    <filter id="gl"><feGaussianBlur stdDeviation="2.5"/></filter></defs>
+    <path d="${KPATH}" fill="none" stroke="#e8e8e8" stroke-width="54"/><path d="${KPATH}" fill="none" stroke="#d33" stroke-width="54" stroke-dasharray="10 10"/>
+    <path id="kp" d="${KPATH}" fill="none" stroke="#3a3d46" stroke-width="46"/><path d="${KPATH}" fill="none" stroke="#ffffff66" stroke-width="1.5" stroke-dasharray="8 8"/>
+    <rect x="196" y="9" width="8" height="46" fill="url(#chk)"/><text x="200" y="112" text-anchor="middle" font-size="26">🏁</text>
+    <text x="200" y="138" text-anchor="middle" font-size="11" fill="#ffffffaa" font-family="system-ui">APSC 151 Grand Prix</text>
+    <circle cx="140" cy="110" r="7" fill="#1c4a22"/><circle cx="260" cy="110" r="9" fill="#1c4a22"/><circle cx="300" cy="100" r="5" fill="#1c4a22"/>
+    <g id="kg"></g></svg>
+    <div id="kleg" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0"></div>`;KV.len=$("kp").getTotalLength();KV.prev={};}
+  const g=$("kg"),L=KV.len,n=ps.length;g.innerHTML="";
+  ps.forEach((p,i)=>{const pos=p.id===me?K.pos:(p.pos||0),d=Math.min(pos,99.6)/100*L,a=$("kp").getPointAtLength(d),b=$("kp").getPointAtLength((d+2)%L),ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI,
+      off=(i-(n-1)/2)*Math.min(10,30/Math.max(1,n-1||1)),nx=-Math.sin(ang*Math.PI/180)*off,ny=Math.cos(ang*Math.PI/180)*off,c=KCOL[i%KCOL.length],
+      boost=(KV.prev[p.id]!==undefined&&pos>KV.prev[p.id]),spin=p.id===me&&Date.now()<K.lock,isMe=p.id===me;
+    KV.prev[p.id]=pos;
+    const el=document.createElementNS("http://www.w3.org/2000/svg","g");el.setAttribute("transform",`translate(${(a.x+nx).toFixed(1)},${(a.y+ny).toFixed(1)}) rotate(${ang.toFixed(1)})`);
+    el.innerHTML=`${boost?`<ellipse cx="-15" cy="0" rx="10" ry="4" fill="#ffb02e" filter="url(#gl)" class="flame"/>`:""}<g class="${spin?"kspin":""}">
+      <rect x="-11" y="-7" width="22" height="14" rx="4" fill="${c}" stroke="${isMe?"#fff":"#0008"}" stroke-width="${isMe?2:1}"/><rect x="-1" y="-5" width="7" height="10" rx="2" fill="#0007"/>
+      <rect x="-9" y="-9.5" width="6" height="3" rx="1" fill="#111"/><rect x="3" y="-9.5" width="6" height="3" rx="1" fill="#111"/><rect x="-9" y="6.5" width="6" height="3" rx="1" fill="#111"/><rect x="3" y="6.5" width="6" height="3" rx="1" fill="#111"/></g>`;
+    g.appendChild(el);
+    const lb=document.createElementNS("http://www.w3.org/2000/svg","text");lb.setAttribute("x",(a.x+nx).toFixed(1));lb.setAttribute("y",(a.y+ny-12).toFixed(1));lb.setAttribute("text-anchor","middle");lb.setAttribute("font-size","9");lb.setAttribute("font-weight","700");lb.setAttribute("fill","#fff");lb.setAttribute("stroke","#000");lb.setAttribute("stroke-width","2.5");lb.setAttribute("paint-order","stroke");lb.setAttribute("font-family","system-ui");lb.textContent=isMe?"YOU":String(p.name).slice(0,10);g.appendChild(lb);});
+  const lg=$("kleg");if(lg){const rk=ps.map((p,i)=>({p,i,pos:p.id===me?K.pos:(p.pos||0)})).sort((x,y)=>y.pos-x.pos);
+    lg.innerHTML=rk.map((r,j)=>`<span style="background:#10131a;border-left:4px solid ${KCOL[r.i%KCOL.length]};padding:3px 8px;border-radius:8px;font-size:13px">${["🥇","🥈","🥉"][j]||j+1+"."} ${esc(r.p.id===me?"You":r.p.name)} · ${Math.round(r.pos)}%</span>`).join("");}
+  const s=$("kst");if(s)s.textContent=`🔥 Streak ${K.streak}${K.dbl?" · 🍄 ready":""}${K.shield?" · 🛡️ on":""}${Date.now()<K.lock?" · 💫 spun out!":""}`;
+  const it=$("kit");if(it&&!ended){it.innerHTML="";if(K.item!==null){const b=document.createElement("button");b.className="btn p itembtn";b.innerHTML=`<span style="font-size:26px">${ITEMS[K.item][0]}</span> Use item`;b.onclick=kartItem;it.appendChild(b);const s2=document.createElement("span");s2.className="dim";s2.style.marginLeft="8px";s2.style.fontSize="13px";s2.textContent=ITEMS[K.item][1];it.appendChild(s2);}
+    else it.innerHTML=`<span class="dim" style="font-size:13px">🎁 Item box in ${3-K.streak%3} right answer${3-K.streak%3>1?"s":""}</span>`;}}
+/* pop-ups for boosts, items, hits */
+{const _ans=kartAns;kartAns=function(k){const before=K?{pos:K.pos,item:K.item}:null;_ans(k);if(!K||!before)return;
+   if(K.pos>before.pos)popFx("🚀 +"+Math.round(K.pos-before.pos)+"%");else if(Date.now()<K.lock)popFx("💫 Spin out!");
+   if(before.item===null&&K.item!==null)setTimeout(()=>popFx("🎁 "+ITEMS[K.item][0]),500);};}
+{const _it=kartItem;kartItem=function(){const it=K&&K.item;_it();if(it===0)popFx("🍌 Thrown!");else if(it===1)popFx("🍄 Mushroom!");else if(it===2)popFx("🛡️ Shield up!");};}
+{const _t=toast;toast=function(m){_t(m);if(/hit you/.test(m))popFx("🍌 Ouch!");};}
+function podium(rk){const top=rk.slice(0,3),ord=[1,0,2].filter(i=>top[i]),h=[120,90,70];
+  return `<div style="display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:10px 0 4px">${ord.map(i=>`<div style="text-align:center;width:90px"><div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(top[i].id===me?"You":top[i].name)}</div><div style="font-size:24px">🏎️</div>
+   <div style="height:${h[i]}px;border-radius:8px 8px 0 0;background:linear-gradient(${["#ffd84d,#c99a00","#d9dde6,#8f96a6","#e39a5c,#9a5a2a"][i]});display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-size:22px;font-weight:900;color:#0009">${i+1}</div></div>`).join("")}</div>`;}
+function kartUpd(){if(!K)return;if(typeof K.seen!=="object"){const m={};others().forEach(o=>m[o.id]=o.ban||0);K.seen=m;}
+  others().forEach(o=>{const b=o.ban||0;if(K.seen[o.id]===undefined)K.seen[o.id]=b;if(b>K.seen[o.id]){K.seen[o.id]=b;if(K.shield){K.shield=0;toast("🛡️ Shield blocked "+o.name+"'s banana!");popFx("🛡️ Blocked!");}else{K.pos=Math.max(0,K.pos-6);K.lock=Date.now()+1500;K.streak=0;toast("🍌 "+o.name+" hit you! −6%");api("p/"+me,"PATCH",{pos:K.pos});}}});
+  const ps=players(),fins=ps.filter(p=>p.fin&&p.finAt).sort((a,b)=>a.finAt-b.finAt);
+  if(fins.length&&!ended){ended=true;clearInterval(kTick);
+    const rk=ps.map(p=>({id:p.id,name:p.name,pos:p.id===me?K.pos:(p.pos||0),fa:p.finAt||Infinity})).sort((a,b)=>a.fa-b.fa||b.pos-a.pos);
+    const sc=id=>rk.length-rk.findIndex(r=>r.id===id),d=settle(sc,"🏎️ race, place "+(rk.findIndex(r=>r.id===me)+1)+"/"+rk.length);
+    const box=document.createElement("div");box.innerHTML=rankBox(rk.map(r=>({id:r.id,name:r.name,txt:r.fa<Infinity?"🏁 finished":Math.round(r.pos)+"%"})),d,rk[0].id===me?"🏆 You win the race!":"🏁 "+esc(rk[0].name)+" wins");
+    const b0=box.firstChild;b0.insertAdjacentHTML("afterbegin",podium(rk));app.prepend(b0);$("kq").innerHTML="";$("kit").innerHTML="";endWire();if(rk[0].id===me)popFx("🏆 Winner!");}
+  kartTrack();}
 
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
