@@ -132,7 +132,7 @@ function result(){const g=game,o=opp(),d=g.d;let h=`<div class="box"><h3>You: ${
   else{const res=g.right!==o.right?(g.right>o.right?1:-1):g.tenths!==o.tenths?(g.tenths<o.tenths?1:-1):0;
     h+=`<div class="big" style="font-size:28px">${res>0?"🏆 You win!":res<0?"💀 "+esc(o.name)+" wins":"🤝 Draw"}</div>
     <p>${esc(o.name)}: ${o.right}/${g.ids.length} in ${duT(o.tenths)} · ${res?(res>0?"+":"−")+d.w.toLocaleString()+" aura":"no aura moves"}</p>
-    <p>Your aura code, to paste in the Study Stream (⚔️ Duel → 🌐 Arena result):</p><div class="code" id="ac"></div>
+    <p>Your aura code, to paste in the Study Stream (⚔️ Duel → 🌐 Live duel → Claim aura):</p><div class="code" id="ac"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="cpa">📋 Copy aura code</button><a class="btn" href="${STREAM}" target="_blank">Open Study Stream</a></div>`;}
   h+=`<div class="row" style="margin-top:12px"><button class="btn p" id="rm">🔁 Rematch</button><button class="btn" id="hm">🏠 New duel</button><button class="btn" id="rv">🔍 Review my answers</button></div><div id="rvl"></div></div>`;
   app.innerHTML=h;
