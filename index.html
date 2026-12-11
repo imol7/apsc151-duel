@@ -81,6 +81,9 @@ body.myturn #app>.box:first-of-type::before{content:"🔵 YOUR TURN";background:
 .die{font-size:22px;font-weight:800;text-align:center;animation:roll .6s var(--ease)}@keyframes roll{0%{transform:rotate(-200deg) scale(.4);opacity:0}100%{transform:none}}
 .shim{animation:shim 7s ease-in-out infinite alternate}@keyframes shim{to{transform:translateX(-22px)}}.cl1{animation:cl 38s linear infinite}.cl2{animation:cl 50s linear infinite reverse}.cshadow{animation:cl 38s linear infinite}@keyframes cl{from{transform:translateX(-60px)}to{transform:translateX(80px)}}
 .zglow{animation:bgl 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}.ghost{animation:gb 2.6s ease-in-out infinite alternate}@keyframes gb{to{transform:translateY(-4px)}}
+.wedge{position:absolute;z-index:2;cursor:pointer;display:flex;align-items:center;justify-content:center}.wedge::after{content:"";border-radius:4px;background:#ffd84daa;box-shadow:0 0 10px #ffd84d;animation:pulse2 1s ease-in-out infinite alternate}
+.wedge.v::after{width:6px;height:86%}.wedge.h::after{height:6px;width:86%}.wedge:hover::after{background:#ffd84dcc}.wedge.pv::after{background:#f5a623;box-shadow:0 0 14px #f5a623;animation:none}.wedge.v.pv::after{width:8px;height:100%}.wedge.h.pv::after{height:8px;width:100%}
+@keyframes pulse2{from{opacity:.45}to{opacity:1}}
 .bossrow{border-color:#b8902a;background:linear-gradient(135deg,#2b2410,#3a2c08)}.zone{cursor:pointer}.zone:hover circle:first-child{stroke-width:4}
 .zl{font-size:9.5px;font-weight:700;fill:#fff;paint-order:stroke;stroke:#0008;stroke-width:3px}.zp{font-size:9px;font-weight:800;fill:#ffe066;paint-order:stroke;stroke:#0009;stroke-width:3px}
 .zlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px;margin:12px 0}.zrow{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--tx);font:inherit;cursor:pointer;text-align:left}.zdot{width:12px;height:12px;border-radius:50%}
@@ -1206,6 +1209,21 @@ function labScene(id,q,L,after,final){const sky=(a,b)=>`<defs><linearGradient id
 {const _home=home;home=function(){labStop();_home();const anchor=document.querySelector(".mapbtn")||$("pbox");if(!anchor)return;
   const b=document.createElement("button");b.className="labbtn";b.innerHTML=`<span style="font-size:34px">🧪</span><span style="flex:1;text-align:left"><b>151 Calc Lab</b><br><span class="dim" style="font-size:13px">7 animated calc mini-games. New numbers every time. Earn aura solo.</span></span><span style="font-size:22px">→</span>`;
   b.onclick=labHome;anchor.after(b);};}
+
+/* ===== batch 14: Wall Go: tap the board edge to build a wall ===== */
+let WP=null;
+{const _wr=wRender;wRender=function(){_wr();const g=R&&R.wg;if(!g||g.end||g.turn!==me||g.ph!=="wall")return;const mypc=arr((g.pc||{})[me]),base=g.mv>=0?g.mv:W.sel;if(base<0||!mypc.includes(base))return;
+  const wb=$("wb"),ww=$("wwall");if(!wb)return;const walls=new Set(arr(g.w)),opts=wNb(base).filter(([n])=>!walls.has(wk(base,n)));if(!opts.length)return;
+  ww.querySelectorAll("button").forEach(b=>{if(/^Wall /.test(b.textContent))b.remove();});wb.style.position="relative";
+  const N=WN,r=Math.floor(base/N),k=base%N,pct=v=>(v/N*100)+"%";
+  const t=document.querySelector("#app .top b");if(t)t.textContent="🧱 Tap a glowing edge to build your wall";
+  opts.forEach(([n])=>{const d=document.createElement("div");d.className="wedge"+(WP===n?" pv":"");const nr=Math.floor(n/N),nk=n%N;
+    if(nr===r){const x=Math.max(k,nk);Object.assign(d.style,{left:"calc("+pct(x)+" - 13px)",top:pct(r),width:"26px",height:pct(1)});d.classList.add("v");}
+    else{const y=Math.max(r,nr);Object.assign(d.style,{top:"calc("+pct(y)+" - 13px)",left:pct(k),height:"26px",width:pct(1)});d.classList.add("h");}
+    d.onclick=e=>{e.stopPropagation();if(WP===n){WP=null;wWall(base,n);return;}WP=n;wRender();};wb.appendChild(d);});
+  if(WP!==null&&opts.some(([n])=>n===WP)){const b=document.createElement("button");b.className="btn p";b.textContent="✓ Build here";b.onclick=()=>{const n=WP;WP=null;wWall(base,n);};ww.prepend(b);
+    const c=document.createElement("button");c.className="btn";c.textContent="✕";c.onclick=()=>{WP=null;wRender();};ww.appendChild(c);}};}
+{const _ww=wWall;wWall=function(a,b){WP=null;_ww(a,b);};}
 
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
