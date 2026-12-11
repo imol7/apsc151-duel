@@ -48,6 +48,7 @@ const me=localStorage.getItem("arena-id")||Math.random().toString(36).slice(2,10
 let myName=localStorage.getItem("arena-name")||"";
 let room=null,R=null,es=null,game=null,tick=null;
 const saveG=()=>{try{if(game)localStorage.setItem("arena-game",JSON.stringify({room,g:Object.assign({},game,{d:undefined})}));}catch(e){}};
+const aura=()=>{const v=localStorage.getItem("arena-aura");return v===null?1000:Math.max(0,+v||0);};
 const hist=()=>{try{return JSON.parse(localStorage.getItem("arena-hist")||"[]");}catch(e){return [];}};
 /* ---- Firebase REST + live stream ---- */
 const api=(p,m,b)=>fetch(DB+"/duel/"+room+(p?"/"+p:"")+".json",{method:m||"GET",body:b===undefined?undefined:JSON.stringify(b)}).then(r=>r.ok?r.json():Promise.reject(r.status));
@@ -58,17 +59,17 @@ function listen(){if(es)es.close();es=new EventSource(DB+"/duel/"+room+".json");
   es.addEventListener("put",e=>h(e,0));es.addEventListener("patch",e=>h(e,1));es.onerror=()=>{};}
 /* ---- screens ---- */
 function home(){room=null;R=null;if(es)es.close();game=null;history.replaceState(null,"",location.pathname);
-  app.innerHTML=`<div class="box"><label>Your name <input id="nm" maxlength="20" placeholder="what should your opponent see?"></label></div>
+  app.innerHTML=`<div class="box"><div class="big" style="font-size:22px">⚡ ${aura().toLocaleString()} arena aura</div><label>Your name <input id="nm" maxlength="20" placeholder="what should your opponent see?"></label></div>
   <div class="box"><h3>Start a live duel</h3>
    <div class="row"><label>Questions <select id="n">${DU_N.map((n,i)=>`<option value="${i}"${i===1?" selected":""}>${n}</option>`).join("")}</select></label>
    <label>Wager <select id="w">${DU_W.map((w,i)=>`<option value="${i}"${i===1?" selected":""}>${w.toLocaleString()} aura</option>`).join("")}</select></label>
    <label><input type="checkbox" id="qz" checked> Include Quizlet questions</label></div>
    <button class="btn p" id="mk">⚔️ Create room</button></div>
   <div class="box"><h3>Join a room</h3><div class="row"><input id="rc" maxlength="8" placeholder="room code, e.g. 417kx" autocomplete="off"><button class="btn p" id="jn">Join</button></div></div>
-  <p class="dim">Most right wins, faster total time breaks a tie. 40 to 90 s per question. Aura moves when you paste your aura code into the <a href="${STREAM}" target="_blank">Study Stream</a>.</p>`;
+  <p class="dim">Most right wins, faster total time breaks a tie. 40 to 90 s per question. Arena aura is separate from the Study Stream. Everyone starts with 1,000.</p>`;
   {const H=hist();if(H.length){const w=H.filter(x=>x.res>0).length,l=H.filter(x=>x.res<0).length,net=H.reduce((s,x)=>s+x.res*x.w,0);
-    const bx=document.createElement("div");bx.className="box";bx.innerHTML=`<h3>🏟️ Your record</h3><p><b>${w}W ${l}L${H.length-w-l?" "+(H.length-w-l)+"D":""}</b> · net ${net>0?"+":""}${net.toLocaleString()} aura · ${H.length} duels</p><div id="hl"></div><p class="dim">Tap a row to copy its aura code for the Study Stream (each one can be claimed once).</p>`;app.appendChild(bx);
-    H.slice(0,10).forEach(x=>{const e=document.createElement("div");e.className="pl";e.style.cursor="pointer";e.innerHTML="<span></span><span></span>";e.firstChild.textContent=(x.res>0?"🏆 W":x.res<0?"💀 L":"🤝 D")+" vs "+x.opp+" · "+x.me+"/"+x.n+" vs "+x.them+"/"+x.n;e.lastChild.textContent=(x.res>0?"+":x.res<0?"−":"±")+(x.res?x.w.toLocaleString():"0");e.onclick=()=>navigator.clipboard.writeText(x.ac).then(()=>toast("Copied "+x.ac),()=>toast(x.ac));$("hl").appendChild(e);});}}
+    const bx=document.createElement("div");bx.className="box";bx.innerHTML=`<h3>🏟️ Your record</h3><p><b>${w}W ${l}L${H.length-w-l?" "+(H.length-w-l)+"D":""}</b> · net ${net>0?"+":""}${net.toLocaleString()} aura · ${H.length} duels</p><div id="hl"></div>`;app.appendChild(bx);
+    H.slice(0,10).forEach(x=>{const e=document.createElement("div");e.className="pl";e.innerHTML="<span></span><span></span>";e.firstChild.textContent=(x.res>0?"🏆 W":x.res<0?"💀 L":"🤝 D")+" vs "+x.opp+" · "+x.me+"/"+x.n+" vs "+x.them+"/"+x.n;e.lastChild.textContent=(x.res>0?"+":x.res<0?"−":"±")+(x.res?x.w.toLocaleString():"0");$("hl").appendChild(e);});}}
   $("nm").value=myName;
   const nmOk=()=>{myName=$("nm").value.trim().slice(0,20);if(!myName){toast("Type your name first");$("nm").focus();return false;}localStorage.setItem("arena-name",myName);return true;};
   $("mk").onclick=async()=>{if(!nmOk())return;const code=duMake(+$("n").value,+$("w").value,!$("qz").checked);
@@ -132,13 +133,13 @@ function result(){const g=game,o=opp(),d=g.d;let h=`<div class="box"><h3>You: ${
   else{const res=g.right!==o.right?(g.right>o.right?1:-1):g.tenths!==o.tenths?(g.tenths<o.tenths?1:-1):0;
     h+=`<div class="big" style="font-size:28px">${res>0?"🏆 You win!":res<0?"💀 "+esc(o.name)+" wins":"🤝 Draw"}</div>
     <p>${esc(o.name)}: ${o.right}/${g.ids.length} in ${duT(o.tenths)} · ${res?(res>0?"+":"−")+d.w.toLocaleString()+" aura":"no aura moves"}</p>
-    <p>Your aura code, to paste in the Study Stream (⚔️ Duel → 🌐 Live duel → Claim aura):</p><div class="code" id="ac"></div>
-    <div class="row" style="margin-top:8px"><button class="btn" id="cpa">📋 Copy aura code</button><a class="btn" href="${STREAM}" target="_blank">Open Study Stream</a></div>`;}
+    <p>⚡ Arena aura: <b id="au"></b></p>`;}
   h+=`<div class="row" style="margin-top:12px"><button class="btn p" id="rm">🔁 Rematch</button><button class="btn" id="hm">🏠 New duel</button><button class="btn" id="rv">🔍 Review my answers</button></div><div id="rvl"></div></div>`;
   app.innerHTML=h;
   if(o&&o.done&&typeof o.rc==="string"){const ac0=[d.code,g.rc,String(o.rc).slice(0,6),String(o.name).replace(/[^\w .-]/g,"").slice(0,20)].join(".");const H=hist();
-    if(!H.some(x=>x.ac===ac0)){const res=g.right!==o.right?(g.right>o.right?1:-1):g.tenths!==o.tenths?(g.tenths<o.tenths?1:-1):0;H.unshift({ac:ac0,opp:String(o.name).slice(0,20),n:g.ids.length,me:g.right,mt:g.tenths,them:o.right,tt:o.tenths,res,w:d.w,ts:Date.now()});localStorage.setItem("arena-hist",JSON.stringify(H.slice(0,100)));}
-    const ac=[d.code,g.rc,String(o.rc).slice(0,6),String(o.name).replace(/[^\w .-]/g,"").slice(0,20)].join(".");$("ac").textContent=ac;$("cpa").onclick=()=>navigator.clipboard.writeText(ac).then(()=>toast("Copied"),()=>toast(ac));}
+    if(!H.some(x=>x.ac===ac0)){const res=g.right!==o.right?(g.right>o.right?1:-1):g.tenths!==o.tenths?(g.tenths<o.tenths?1:-1):0;localStorage.setItem("arena-aura",String(Math.max(0,aura()+res*d.w)));H.unshift({ac:ac0,opp:String(o.name).slice(0,20),n:g.ids.length,me:g.right,mt:g.tenths,them:o.right,tt:o.tenths,res,w:d.w,ts:Date.now()});localStorage.setItem("arena-hist",JSON.stringify(H.slice(0,100)));}
+}
+  if($("au"))$("au").textContent=aura().toLocaleString();
   $("hm").onclick=home;
   $("rm").onclick=async()=>{const nc=duMake(DU_N.indexOf(d.n),DU_W.indexOf(d.w),d.noqz),nr=nc+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,2).padEnd(2,"x");
     const ps={};players().forEach(p=>ps[p.id]={name:p.name,i:0,right:0,tenths:0});
