@@ -47,6 +47,8 @@ function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";cle
 const me=localStorage.getItem("arena-id")||Math.random().toString(36).slice(2,10);localStorage.setItem("arena-id",me);
 let myName=localStorage.getItem("arena-name")||"";
 let room=null,R=null,es=null,game=null,tick=null;
+const saveG=()=>{try{if(game)localStorage.setItem("arena-game",JSON.stringify({room,g:Object.assign({},game,{d:undefined})}));}catch(e){}};
+const hist=()=>{try{return JSON.parse(localStorage.getItem("arena-hist")||"[]");}catch(e){return [];}};
 /* ---- Firebase REST + live stream ---- */
 const api=(p,m,b)=>fetch(DB+"/duel/"+room+(p?"/"+p:"")+".json",{method:m||"GET",body:b===undefined?undefined:JSON.stringify(b)}).then(r=>r.ok?r.json():Promise.reject(r.status));
 function setAt(o,path,v){const ks=path.split("/").filter(Boolean);if(!ks.length)return v;o=o&&typeof o==="object"?o:{};let c=o;for(let i=0;i<ks.length-1;i++){if(!c[ks[i]]||typeof c[ks[i]]!=="object")c[ks[i]]={};c=c[ks[i]];}if(v===null)delete c[ks[ks.length-1]];else c[ks[ks.length-1]]=v;return o;}
@@ -64,6 +66,9 @@ function home(){room=null;R=null;if(es)es.close();game=null;history.replaceState
    <button class="btn p" id="mk">⚔️ Create room</button></div>
   <div class="box"><h3>Join a room</h3><div class="row"><input id="rc" maxlength="8" placeholder="room code, e.g. 417kx" autocomplete="off"><button class="btn p" id="jn">Join</button></div></div>
   <p class="dim">Most right wins, faster total time breaks a tie. 40 to 90 s per question. Aura moves when you paste your aura code into the <a href="${STREAM}" target="_blank">Study Stream</a>.</p>`;
+  {const H=hist();if(H.length){const w=H.filter(x=>x.res>0).length,l=H.filter(x=>x.res<0).length,net=H.reduce((s,x)=>s+x.res*x.w,0);
+    const bx=document.createElement("div");bx.className="box";bx.innerHTML=`<h3>🏟️ Your record</h3><p><b>${w}W ${l}L${H.length-w-l?" "+(H.length-w-l)+"D":""}</b> · net ${net>0?"+":""}${net.toLocaleString()} aura · ${H.length} duels</p><div id="hl"></div><p class="dim">Tap a row to copy its aura code for the Study Stream (each one can be claimed once).</p>`;app.appendChild(bx);
+    H.slice(0,10).forEach(x=>{const e=document.createElement("div");e.className="pl";e.style.cursor="pointer";e.innerHTML="<span></span><span></span>";e.firstChild.textContent=(x.res>0?"🏆 W":x.res<0?"💀 L":"🤝 D")+" vs "+x.opp+" · "+x.me+"/"+x.n+" vs "+x.them+"/"+x.n;e.lastChild.textContent=(x.res>0?"+":x.res<0?"−":"±")+(x.res?x.w.toLocaleString():"0");e.onclick=()=>navigator.clipboard.writeText(x.ac).then(()=>toast("Copied "+x.ac),()=>toast(x.ac));$("hl").appendChild(e);});}}
   $("nm").value=myName;
   const nmOk=()=>{myName=$("nm").value.trim().slice(0,20);if(!myName){toast("Type your name first");$("nm").focus();return false;}localStorage.setItem("arena-name",myName);return true;};
   $("mk").onclick=async()=>{if(!nmOk())return;const code=duMake(+$("n").value,+$("w").value,!$("qz").checked);
@@ -97,7 +102,9 @@ function lobby(){const d=duParse(R.code),ps=players(),link=location.origin+locat
   $("cp").onclick=()=>{navigator.clipboard.writeText(link).then(()=>toast("Invite link copied"),()=>toast(link));};
   $("lv").onclick=()=>{if(!host)api("p/"+me,"DELETE");home();};
   if(host&&$("st"))$("st").onclick=()=>api("start","PUT",Date.now());}
-function startGame(){const d=duParse(R.code);game={d,ids:duQs(d),i:0,right:0,tenths:0,picks:[],done:false,end:false};play();}
+function startGame(){const d=duParse(R.code);let sv=null;try{sv=JSON.parse(localStorage.getItem("arena-game")||"null");}catch(e){}
+  if(sv&&sv.room===room&&sv.g&&sv.g.ids){game=Object.assign(sv.g,{d});if(game.end){result();return;}if(game.done){game.i++;game.done=false;game.qs=null;}toast("Resumed your game");}
+  else game={d,ids:duQs(d),i:0,right:0,tenths:0,picks:[],done:false,end:false};saveG();play();}
 function oppBar(){const o=opp(),e=$("ob"),t=$("ot");if(!e||!o)return;e.style.width=((o.i||0)/game.ids.length*100)+"%";t.textContent=`${o.name}: ${o.i||0}/${game.ids.length} · ${o.right||0} right${o.done?" · finished ✅":""}`;}
 function play(){clearInterval(tick);const g=game;if(g.i>=g.ids.length)return finish();
   const q=Q[g.ids[g.i]],lim=duLimit(q);
@@ -110,16 +117,16 @@ function play(){clearInterval(tick);const g=game;if(g.i>=g.ids.length)return fin
   $("qt").textContent=QIMG[q.k]?QIMG[q.k][0]:q.q;
   if(QIMG[q.k]){const im=document.createElement("img");im.className="qimg";im.src=QIMG[q.k][1];$("qt").after(im);}
   q.o.forEach((o,k)=>{const b=document.createElement("button");b.className="vote";b.innerHTML='<span class="let"></span><span></span>';b.firstChild.textContent=LET[k];b.lastChild.textContent=o;b.onclick=()=>ans(k);$("vs").appendChild(b);});
-  g.qs=Date.now();
+  if(!g.qs){g.qs=Date.now();saveG();}
   const tk=()=>{const left=lim-(Date.now()-g.qs)/1000;if(left<=0)return ans(-1);$("tm").textContent=Math.ceil(left)+"s";$("tb").style.width=(left/lim*100)+"%";};
   tk();tick=setInterval(tk,100);}
 function ans(k){const g=game;if(g.done)return;clearInterval(tick);g.done=true;const q=Q[g.ids[g.i]],lim=duLimit(q);
-  const used=k<0?lim*10:Math.min(lim*10,Math.max(1,Math.round((Date.now()-g.qs)/100)));g.tenths+=used;if(k===q.a)g.right++;g.picks[g.i]=k;
+  const used=k<0?lim*10:Math.min(lim*10,Math.max(1,Math.round((Date.now()-g.qs)/100)));g.tenths+=used;if(k===q.a)g.right++;g.picks[g.i]=k;saveG();
   api("p/"+me,"PATCH",{i:g.i+1,right:g.right,tenths:g.tenths});
   [...$("vs").children].forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add("right");else if(j===k)b.classList.add("wrong");});
   $("ex").className="expl";$("ex").textContent=(k<0?"⏰ Out of time. It was "+LET[q.a]+". ":k===q.a?"✅ ":"❌ It was "+LET[q.a]+". ")+(q.e||"");
-  const b=document.createElement("button");b.className="btn p";b.textContent=g.i+1<g.ids.length?"Next question →":"See the result";b.onclick=()=>{g.i++;g.done=false;play();};$("nx").appendChild(b);b.focus();}
-function finish(){const g=game;g.end=true;g.rc=duEnc(g.d.v,g.right,g.tenths);api("p/"+me,"PATCH",{i:g.ids.length,right:g.right,tenths:g.tenths,done:true,rc:g.rc});result();}
+  const b=document.createElement("button");b.className="btn p";b.textContent=g.i+1<g.ids.length?"Next question →":"See the result";b.onclick=()=>{g.i++;g.done=false;g.qs=null;saveG();play();};$("nx").appendChild(b);b.focus();}
+function finish(){const g=game;g.end=true;g.rc=duEnc(g.d.v,g.right,g.tenths);saveG();api("p/"+me,"PATCH",{i:g.ids.length,right:g.right,tenths:g.tenths,done:true,rc:g.rc});result();}
 function result(){const g=game,o=opp(),d=g.d;let h=`<div class="box"><h3>You: ${g.right}/${g.ids.length} in ${duT(g.tenths)}</h3>`;
   if(!o||!o.done){h+=`<p class="dim">${o?esc(o.name)+" is still playing: "+(o.i||0)+"/"+g.ids.length+", "+(o.right||0)+" right":"Your opponent left."}</p>`;}
   else{const res=g.right!==o.right?(g.right>o.right?1:-1):g.tenths!==o.tenths?(g.tenths<o.tenths?1:-1):0;
@@ -129,7 +136,9 @@ function result(){const g=game,o=opp(),d=g.d;let h=`<div class="box"><h3>You: ${
     <div class="row" style="margin-top:8px"><button class="btn" id="cpa">📋 Copy aura code</button><a class="btn" href="${STREAM}" target="_blank">Open Study Stream</a></div>`;}
   h+=`<div class="row" style="margin-top:12px"><button class="btn p" id="rm">🔁 Rematch</button><button class="btn" id="hm">🏠 New duel</button><button class="btn" id="rv">🔍 Review my answers</button></div><div id="rvl"></div></div>`;
   app.innerHTML=h;
-  if(o&&o.done&&typeof o.rc==="string"){const ac=[d.code,g.rc,String(o.rc).slice(0,6),String(o.name).replace(/[^\w .-]/g,"").slice(0,20)].join(".");$("ac").textContent=ac;$("cpa").onclick=()=>navigator.clipboard.writeText(ac).then(()=>toast("Copied"),()=>toast(ac));}
+  if(o&&o.done&&typeof o.rc==="string"){const ac0=[d.code,g.rc,String(o.rc).slice(0,6),String(o.name).replace(/[^\w .-]/g,"").slice(0,20)].join(".");const H=hist();
+    if(!H.some(x=>x.ac===ac0)){const res=g.right!==o.right?(g.right>o.right?1:-1):g.tenths!==o.tenths?(g.tenths<o.tenths?1:-1):0;H.unshift({ac:ac0,opp:String(o.name).slice(0,20),n:g.ids.length,me:g.right,mt:g.tenths,them:o.right,tt:o.tenths,res,w:d.w,ts:Date.now()});localStorage.setItem("arena-hist",JSON.stringify(H.slice(0,100)));}
+    const ac=[d.code,g.rc,String(o.rc).slice(0,6),String(o.name).replace(/[^\w .-]/g,"").slice(0,20)].join(".");$("ac").textContent=ac;$("cpa").onclick=()=>navigator.clipboard.writeText(ac).then(()=>toast("Copied"),()=>toast(ac));}
   $("hm").onclick=home;
   $("rm").onclick=async()=>{const nc=duMake(DU_N.indexOf(d.n),DU_W.indexOf(d.w),d.noqz),nr=nc+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,2).padEnd(2,"x");
     const ps={};players().forEach(p=>ps[p.id]={name:p.name,i:0,right:0,tenths:0});
