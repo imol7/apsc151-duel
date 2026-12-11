@@ -58,10 +58,10 @@ function listen(){if(es)es.close();es=new EventSource(DB+"/duel/"+room+".json");
     if(patch){for(const k in d.data)R=setAt(R,d.path.replace(/\/$/,"")+"/"+k,d.data[k]);}else R=setAt(R,d.path,d.data);onState();};
   es.addEventListener("put",e=>h(e,0));es.addEventListener("patch",e=>h(e,1));es.onerror=()=>{};}
 /* ---- screens ---- */
-function home(){room=null;R=null;if(es)es.close();game=null;history.replaceState(null,"",location.pathname);
+function home(){ended=false;K=null;clearInterval(kTick);clearInterval(tTick);room=null;R=null;if(es)es.close();game=null;history.replaceState(null,"",location.pathname);
   app.innerHTML=`<div class="box"><div class="big" style="font-size:22px">⚡ ${aura().toLocaleString()} arena aura</div><label>Your name <input id="nm" maxlength="20" placeholder="what should your opponent see?"></label></div>
-  <div class="box"><h3>Start a live duel</h3>
-   <div class="row"><label>Questions <select id="n">${DU_N.map((n,i)=>`<option value="${i}"${i===1?" selected":""}>${n}</option>`).join("")}</select></label>
+  <div class="box"><h3>Start a live game</h3>
+   <div class="row"><label>Mode <select id="md"><option value="duel">⚔️ Duel (same questions, most right wins)</option><option value="ttt">❌⭕ Quiz Tic-Tac-Toe</option><option value="kart">🏎️ Quiz Kart race</option></select></label><label>Questions <select id="n">${DU_N.map((n,i)=>`<option value="${i}"${i===1?" selected":""}>${n}</option>`).join("")}</select></label>
    <label>Wager <select id="w">${DU_W.map((w,i)=>`<option value="${i}"${i===1?" selected":""}>${w.toLocaleString()} aura</option>`).join("")}</select></label>
    <label><input type="checkbox" id="qz" checked> Include Quizlet questions</label></div>
    <button class="btn p" id="mk">⚔️ Create room</button></div>
@@ -69,12 +69,12 @@ function home(){room=null;R=null;if(es)es.close();game=null;history.replaceState
   <p class="dim">Most right wins, faster total time breaks a tie. 40 to 90 s per question. Arena aura is separate from the Study Stream. Everyone starts with 1,000.</p>`;
   {const H=hist();if(H.length){const w=H.filter(x=>x.res>0).length,l=H.filter(x=>x.res<0).length,net=H.reduce((s,x)=>s+x.res*x.w,0);
     const bx=document.createElement("div");bx.className="box";bx.innerHTML=`<h3>🏟️ Your record</h3><p><b>${w}W ${l}L${H.length-w-l?" "+(H.length-w-l)+"D":""}</b> · net ${net>0?"+":""}${net.toLocaleString()} aura · ${H.length} duels</p><div id="hl"></div>`;app.appendChild(bx);
-    H.slice(0,10).forEach(x=>{const e=document.createElement("div");e.className="pl";e.innerHTML="<span></span><span></span>";e.firstChild.textContent=(x.res>0?"🏆 W":x.res<0?"💀 L":"🤝 D")+" vs "+x.opp+" · "+x.me+"/"+x.n+" vs "+x.them+"/"+x.n;e.lastChild.textContent=(x.res>0?"+":x.res<0?"−":"±")+(x.res?x.w.toLocaleString():"0");$("hl").appendChild(e);});}}
+    H.slice(0,10).forEach(x=>{const e=document.createElement("div");e.className="pl";e.innerHTML="<span></span><span></span>";e.firstChild.textContent=(x.res>0?"🏆 W":x.res<0?"💀 L":"🤝 D")+" vs "+x.opp+" · "+(x.lbl||x.me+"/"+x.n+" vs "+x.them+"/"+x.n);e.lastChild.textContent=(x.res>0?"+":x.res<0?"−":"±")+(x.res?x.w.toLocaleString():"0");$("hl").appendChild(e);});}}
   $("nm").value=myName;
   const nmOk=()=>{myName=$("nm").value.trim().slice(0,20);if(!myName){toast("Type your name first");$("nm").focus();return false;}localStorage.setItem("arena-name",myName);return true;};
   $("mk").onclick=async()=>{if(!nmOk())return;const code=duMake(+$("n").value,+$("w").value,!$("qz").checked);
     room=code+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,2).padEnd(2,"x");
-    try{await api("","PUT",{code,host:me,created:Date.now(),p:{[me]:{name:myName,i:0,right:0,tenths:0}}});}catch(e){toast("Couldn't create the room. Check your connection.");return;}
+    try{await api("","PUT",{code,host:me,created:Date.now(),p:{[me]:{name:myName,i:0,right:0,tenths:0}},mode:$("md").value});}catch(e){toast("Couldn't create the room. Check your connection.");return;}
     enter();};
   $("jn").onclick=()=>{if(!nmOk())return;const c=$("rc").value.trim().toLowerCase();if(!/^[a-z0-9]{3,8}$/.test(c)){toast("Room codes look like 417kx");return;}join(c);};
   $("rc").onkeydown=e=>{if(e.key==="Enter")$("jn").click();};}
@@ -89,20 +89,22 @@ function enter(){location.hash=room;R=null;listen();app.innerHTML=`<div class="b
 const players=()=>Object.entries((R&&R.p)||{}).slice(0,2).map(([id,v])=>Object.assign({id},v));
 const opp=()=>players().find(p=>p.id!==me);
 function onState(){if(!R)return;
-  if(R.next&&game&&game.end&&R.next!==room){toast("Rematch!");room=R.next;game=null;enter();return;}
+  if(R.next&&R.next!==room&&(ended||game&&game.end)){toast("Rematch!");room=R.next;game=null;K=null;ended=false;clearInterval(kTick);clearInterval(tTick);enter();return;}
+  if(R.mode==="ttt"){if(R.start&&R.t)tttRender();else lobby();return;}
+  if(R.mode==="kart"){if(R.start&&R.p&&R.p[me]){if(!K)kartStart();kartUpd();}else lobby();return;}
   if(R.start&&!game&&R.p&&R.p[me])startGame();
   if(!game)lobby();else if(game.end)result();else oppBar();}
 function lobby(){const d=duParse(R.code),ps=players(),link=location.origin+location.pathname+"#"+room,host=R.host===me;
   app.innerHTML=`<div class="box"><div class="dim">Room code</div><div class="big">${esc(room)}</div>
    <div class="row"><button class="btn" id="cp">📋 Copy invite link</button><button class="btn" id="lv">✕ Leave</button></div>
-   <p>${d.n} questions · wager <b>${d.w.toLocaleString()} aura</b> · Quizlet ${d.noqz?"off":"on"}</p>
+   <p>${MODES[R.mode||"duel"]} · ${(R.mode||"duel")==="duel"?d.n+" questions · ":""}wager <b>${d.w.toLocaleString()} aura</b> · Quizlet ${d.noqz?"off":"on"}</p>
    <div id="pls"></div>
    ${host?`<button class="btn p" id="st" ${ps.length<2?"disabled":""}>▶ Start the duel</button>`:`<p class="dim">Waiting for the host to start…</p>`}
    ${ps.length<2?`<p class="dim">Send the link or the code to your opponent. This page updates the moment they join.</p>`:""}</div>`;
   ps.forEach(p=>{const e=document.createElement("div");e.className="pl";e.innerHTML="<span></span><span>🟢</span>";e.firstChild.textContent=p.name+(p.id===me?" (you)":"")+(p.id===R.host?" 👑":"");$("pls").appendChild(e);});
   $("cp").onclick=()=>{navigator.clipboard.writeText(link).then(()=>toast("Invite link copied"),()=>toast(link));};
   $("lv").onclick=()=>{if(!host)api("p/"+me,"DELETE");home();};
-  if(host&&$("st"))$("st").onclick=()=>api("start","PUT",Date.now());}
+  if(host&&$("st"))$("st").onclick=()=>R.mode==="ttt"?api("","PATCH",{t:tInit(),start:Date.now()}):api("start","PUT",Date.now());}
 function startGame(){const d=duParse(R.code);let sv=null;try{sv=JSON.parse(localStorage.getItem("arena-game")||"null");}catch(e){}
   if(sv&&sv.room===room&&sv.g&&sv.g.ids){game=Object.assign(sv.g,{d});if(game.end){result();return;}if(game.done){game.i++;game.done=false;game.qs=null;}toast("Resumed your game");}
   else game={d,ids:duQs(d),i:0,right:0,tenths:0,picks:[],done:false,end:false};saveG();play();}
@@ -141,10 +143,81 @@ function result(){const g=game,o=opp(),d=g.d;let h=`<div class="box"><h3>You: ${
 }
   if($("au"))$("au").textContent=aura().toLocaleString();
   $("hm").onclick=home;
-  $("rm").onclick=async()=>{const nc=duMake(DU_N.indexOf(d.n),DU_W.indexOf(d.w),d.noqz),nr=nc+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,2).padEnd(2,"x");
+  $("rm").onclick=rematch;const _old=async()=>{const nc=duMake(DU_N.indexOf(d.n),DU_W.indexOf(d.w),d.noqz),nr=nc+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,2).padEnd(2,"x");
     const ps={};players().forEach(p=>ps[p.id]={name:p.name,i:0,right:0,tenths:0});
     await fetch(DB+"/duel/"+nr+".json",{method:"PUT",body:JSON.stringify({code:nc,host:me,created:Date.now(),p:ps})});await api("next","PUT",nr);};
   $("rv").onclick=()=>{const L=$("rvl");L.innerHTML="";g.ids.forEach((id,i)=>{const q=Q[id],k=g.picks[i],e=document.createElement("div");e.className="expl";
     e.textContent=(k===q.a?"✅ ":"❌ ")+"Q"+(i+1)+": "+q.q+" → you: "+(k>=0?LET[k]+". "+q.o[k]:"no answer")+" | right: "+LET[q.a]+". "+q.o[q.a]+". "+(q.e||"");L.appendChild(e);});};}
+/* ===== extra modes: ❌⭕ Tic-Tac-Toe and 🏎️ Quiz Kart (2026-12-11) ===== */
+const MODES={duel:"⚔️ Duel",ttt:"❌⭕ Tic-Tac-Toe",kart:"🏎️ Quiz Kart"};
+let K=null,kTick=null,tTick=null,tAnsFor=null,ended=false;
+function record(key,o,res,w,lbl){const H=hist();if(H.some(x=>x.ac===key))return;localStorage.setItem("arena-aura",String(Math.max(0,aura()+res*w)));
+  H.unshift({ac:key,opp:String(o).slice(0,20),res,w,lbl,ts:Date.now()});localStorage.setItem("arena-hist",JSON.stringify(H.slice(0,100)));}
+function qBox(el,q,onPick,dis){el.innerHTML='<div class="q"></div><div></div>';const qt=el.firstChild;qt.textContent=QIMG[q.k]?QIMG[q.k][0]:q.q;
+  if(QIMG[q.k]){const im=document.createElement("img");im.className="qimg";im.src=QIMG[q.k][1];qt.after(im);}
+  q.o.forEach((o,k)=>{const b=document.createElement("button");b.className="vote";b.innerHTML='<span class="let"></span><span></span>';b.firstChild.textContent=LET[k];b.lastChild.textContent=o;b.disabled=!!dis;if(dis)b.style.cursor="default";b.onclick=()=>onPick(k);el.lastChild.appendChild(b);});}
+function endBox(res,o,w,extra){return `<div class="box" style="text-align:center"><div class="big" style="font-size:28px">${res>0?"🏆 You win!":res<0?"💀 "+esc(o)+" wins":"🤝 Draw"}</div>
+  <p>${extra||""}${res?(res>0?"+":"−")+w.toLocaleString()+" arena aura":"no aura moves"} · you now have <b>⚡ ${aura().toLocaleString()}</b></p>
+  <div class="row" style="justify-content:center"><button class="btn p" id="rm">🔁 Rematch</button><button class="btn" id="hm">🏠 Home</button></div></div>`;}
+function endWire(){$("hm").onclick=home;$("rm").onclick=rematch;}
+async function rematch(){const d=duParse(R.code),nc=duMake(DU_N.indexOf(d.n),DU_W.indexOf(d.w),d.noqz),nr=nc+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,2).padEnd(2,"x");
+  const ps={};players().forEach(p=>ps[p.id]={name:p.name,i:0,right:0,tenths:0});
+  await fetch(DB+"/duel/"+nr+".json",{method:"PUT",body:JSON.stringify({code:nc,host:me,mode:R.mode||"duel",created:Date.now(),p:ps})});await api("next","PUT",nr);}
+/* ---------- ❌⭕ Tic-Tac-Toe ---------- */
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const tIds=()=>duQs(Object.assign({},duParse(R.code),{n:80}));
+function tInit(){const ids=tIds();return{b:Array(9).fill("-"),q:ids.slice(0,9),nx:9,turn:R.host,pick:-1};}
+function tWin(b){for(const L of LINES)if(b[L[0]]!=="-"&&b[L[0]]===b[L[1]]&&b[L[1]]===b[L[2]])return b[L[0]];if(b.includes("-"))return null;
+  const ps=players(),c=id=>b.filter(x=>x===id).length;if(ps.length<2)return"draw";const a=c(ps[0].id),z=c(ps[1].id);return a===z?"draw":a>z?ps[0].id:ps[1].id;}
+function tttRender(){clearInterval(tTick);const t=R.t,o=opp(),mk=id=>id===R.host?"❌":"⭕",nm=id=>id===me?"You":(o?o.name:"?");
+  const b=Array.isArray(t.b)?t.b:Object.values(t.b),qa=Array.isArray(t.q)?t.q:Object.values(t.q);
+  if(t.win){ended=true;const res=t.win==="draw"?0:t.win===me?1:-1,mine=b.filter(x=>x===me).length,theirs=b.filter(x=>o&&x===o.id).length;
+    record(room,o?o.name:"?",res,duParse(R.code).w,"❌⭕ "+mine+" vs "+theirs+" squares");}
+  const myTurn=t.turn===me&&!t.win;
+  let h=`<div class="box"><div class="top"><span>You are ${mk(me)} · ${o?esc(o.name)+" is "+mk(o.id):""}</span><span id="tm"></span></div>
+   <p style="margin:6px 0"><b>${t.win?"Game over":myTurn?(t.pick<0?"Your turn: pick a square":"Your turn: answer to claim it"):esc(o?o.name:"")+(t.pick<0?" is picking a square…":" is answering square "+(t.pick+1)+"…")}</b></p>
+   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:8px auto" id="bd"></div><div id="tq"></div><div id="tl"></div></div>`;
+  if(t.win)h=endBox(t.win==="draw"?0:t.win===me?1:-1,o?o.name:"?",duParse(R.code).w,"")+h;
+  app.innerHTML=h;if(t.win)endWire();
+  b.forEach((v,i)=>{const c=document.createElement("button");c.className="btn";c.style.cssText="height:96px;font-size:40px;padding:0"+(t.pick===i?";border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)":"");
+    c.textContent=v==="-"?"":mk(v);if(v==="-"&&t.pick<0&&myTurn){c.textContent="?";c.style.color="var(--dim)";c.onclick=()=>api("t","PATCH",{pick:i,ps:{".sv":"timestamp"}});}else c.style.cursor="default";$("bd").appendChild(c);});
+  if(t.last){const q=Q[t.last.qid],e=document.createElement("div");e.className="expl";
+    e.textContent=(t.last.pid===me?"You":(o?o.name:"?"))+" tried square "+(t.last.sq+1)+": "+(t.last.ok?"✅ claimed it. ":"❌ "+(t.last.k<0?"ran out of time":"picked "+LET[t.last.k])+", it was "+LET[q.a]+". New question on that square. ")+(q.e||"");$("tl").appendChild(e);}
+  if(t.pick>=0&&!t.win){const q=Q[qa[t.pick]],lim=duLimit(q);qBox($("tq"),q,k=>tAns(k),!myTurn);
+    const t0=t.ps||Date.now(),skew=Date.now()-(t.psl||Date.now());
+    const tk=()=>{const left=Math.ceil(lim-(Date.now()-t0)/1000);$("tm").textContent=left>0?left+"s":"0s";if(left<=0&&myTurn)tAns(-1);};tk();tTick=setInterval(tk,250);}}
+function tAns(k){const t=R.t;if(!t||t.turn!==me||t.pick<0||tAnsFor===t.ps)return;tAnsFor=t.ps;clearInterval(tTick);
+  const b=(Array.isArray(t.b)?t.b:Object.values(t.b)).slice(),qa=(Array.isArray(t.q)?t.q:Object.values(t.q)).slice(),sq=t.pick,qid=qa[sq],ok=k===Q[qid].a,o=opp();let nx=t.nx;
+  if(ok)b[sq]=me;else{const ids=tIds();qa[sq]=ids[nx%ids.length];nx++;}
+  api("t","PUT",{b,q:qa,nx,turn:o?o.id:me,pick:-1,last:{sq,pid:me,qid,k,ok},win:tWin(b)});}
+/* ---------- 🏎️ Quiz Kart ---------- */
+const ITEMS=[["🍌","Banana: knocks your opponent back and spins them out"],["🍄","Mushroom: your next right answer counts double"],["🛡️","Shield: blocks the next banana"]];
+function kartStart(){const d=duParse(R.code),mp=(R.p&&R.p[me])||{},o=opp();
+  K={ids:duQs(Object.assign({},d,{n:200})),pos:mp.pos||0,i:mp.ki||0,streak:0,item:null,dbl:0,shield:0,lock:0,seen:(o&&o.ban)||0,ban:mp.ban||0,qs:0,busy:0};
+  app.innerHTML=`<div class="box"><div id="trk"></div><div class="top"><span id="kst"></span><span id="tm"></span></div><div class="bar"><i id="tb" style="background:#3fb6ff"></i></div>
+   <div id="kit" style="margin:6px 0"></div><div id="kq"></div><div id="kfb"></div></div>`;
+  kartTrack();kartQ();}
+function kartTrack(){const o=opp(),me_=(R.p&&R.p[me])||{},lane=(n,p,c)=>`<div style="margin:6px 0"><div class="dim" style="font-size:13px">${esc(n)} · ${Math.round(p)}%</div><div style="position:relative;height:34px;background:repeating-linear-gradient(90deg,#10131a 0 18px,#141824 18px 36px);border-radius:8px;border-right:6px solid #fff"><span style="position:absolute;left:calc(${Math.min(p,100)}% - ${Math.min(p,100)*.3}px);top:2px;font-size:26px;transition:left .4s;filter:hue-rotate(${c}deg)">🏎️</span></div></div>`;
+  const t=$("trk");if(t)t.innerHTML=lane("You",K.pos,0)+(o?lane(o.name,o.pos||0,140):"");
+  const s=$("kst");if(s)s.textContent=`Streak ${K.streak} 🔥${K.dbl?" · 🍄 ready":""}${K.shield?" · 🛡️ on":""}`;
+  const it=$("kit");if(it){it.innerHTML="";if(K.item!==null){const b=document.createElement("button");b.className="btn p";b.textContent="Use "+ITEMS[K.item][0];b.title=ITEMS[K.item][1];b.onclick=kartItem;it.appendChild(b);const s2=document.createElement("span");s2.className="dim";s2.style.marginLeft="8px";s2.textContent=ITEMS[K.item][1];it.appendChild(s2);}else{it.innerHTML='<span class="dim" style="font-size:13px">3 right in a row = item box 🎁</span>';}}}
+function kartQ(){clearInterval(kTick);if(!K||ended)return;const q=Q[K.ids[K.i%K.ids.length]],lim=25;K.busy=0;$("kfb").innerHTML="";qBox($("kq"),q,kartAns,false);K.qs=Date.now();
+  const tk=()=>{if(Date.now()<K.lock){$("tm").textContent="💫 spun out";return;}const left=lim-(Date.now()-K.qs)/1000;if(left<=0)return kartAns(-1);$("tm").textContent=Math.ceil(left)+"s";$("tb").style.width=(left/lim*100)+"%";};tk();kTick=setInterval(tk,100);}
+function kartAns(k){if(!K||K.busy||ended||Date.now()<K.lock)return;K.busy=1;clearInterval(kTick);const q=Q[K.ids[K.i%K.ids.length]],ok=k===q.a,t=(Date.now()-K.qs)/1000;
+  [...$("kq").querySelectorAll(".vote")].forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add("right");else if(j===k)b.classList.add("wrong");});
+  const fb=$("kfb");fb.className="expl";
+  if(ok){let g=8+Math.round(6*Math.max(0,1-t/15));if(K.dbl){g*=2;K.dbl=0;}K.pos=Math.min(100,K.pos+g);K.streak++;if(K.streak%3===0&&K.item===null)K.item=Math.floor(Math.random()*3);fb.textContent="✅ +"+g+"% boost! "+(q.e||"");}
+  else{K.streak=0;K.lock=Date.now()+2500;fb.textContent="💫 Spin out! "+(k<0?"Out of time. ":"")+"It was "+LET[q.a]+". "+(q.e||"");}
+  K.i++;const up={pos:K.pos,ki:K.i};if(K.pos>=100){up.fin=true;up.finAt={".sv":"timestamp"};}api("p/"+me,"PATCH",up);kartTrack();
+  setTimeout(()=>{if(!ended&&K.pos<100)kartQ();},ok?1400:2600);}
+function kartItem(){if(K.item===null)return;const it=K.item;K.item=null;
+  if(it===0){K.ban++;api("p/"+me,"PATCH",{ban:K.ban});toast("🍌 Banana thrown!");}else if(it===1){K.dbl=1;toast("🍄 Next right answer counts double");}else{K.shield=1;toast("🛡️ Shield up");}kartTrack();}
+function kartUpd(){const o=opp();if(!K)return;
+  if(o&&(o.ban||0)>K.seen){K.seen=o.ban;if(K.shield){K.shield=0;toast("🛡️ Shield blocked a banana!");}else{K.pos=Math.max(0,K.pos-6);K.lock=Date.now()+1500;K.streak=0;toast("🍌 Hit by a banana! −6%");api("p/"+me,"PATCH",{pos:K.pos});}}
+  const fins=players().filter(p=>p.fin&&p.finAt).sort((a,b)=>a.finAt-b.finAt);
+  if(fins.length&&!ended){ended=true;clearInterval(kTick);const res=fins[0].id===me?1:-1,w=duParse(R.code).w;record(room,o?o.name:"?",res,w,"🏎️ race "+Math.round(K.pos)+"% vs "+Math.round((o&&o.pos)||0)+"%");
+    const box=document.createElement("div");box.innerHTML=endBox(res,o?o.name:"?",w,"");app.prepend(box.firstChild);$("kq").innerHTML="";$("kit").innerHTML="";endWire();}
+  kartTrack();}
+
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
