@@ -65,7 +65,18 @@ body{background:#0b0d14;background-image:radial-gradient(600px 400px at 10% 0%,#
 .qfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}.qfc{display:flex;gap:8px;align-items:center;background:#10131a;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer}.qfc .dim{margin-left:auto;font-size:12px}
 .btn.sm{padding:4px 10px;font-size:13px}.qfline{margin:10px 0;font-size:14px;color:var(--dim)}.qfline span{color:var(--tx)}
 .mapbtn{display:flex;align-items:center;gap:14px;width:100%;margin:12px 0;padding:14px 16px;border-radius:14px;border:1px solid #2f6f4f;background:linear-gradient(135deg,#123826,#163a5a);color:var(--tx);font:inherit;cursor:pointer}
-.mapw{border-radius:16px;overflow:hidden;border:1px solid var(--line);perspective:700px;background:#0b2742}.mapw svg{display:block;width:100%;transition:transform .4s var(--ease);transform-origin:50% 60%}.waves{animation:wv 6s ease-in-out infinite alternate}@keyframes wv{to{transform:translateX(8px)}}.zone:hover{transform-box:fill-box}.bglow{animation:bgl 2.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes bgl{from{opacity:.45;transform:scale(.85)}to{opacity:1;transform:scale(1.1)}}.spark{animation:spk 1.6s ease-in-out infinite alternate}@keyframes spk{from{opacity:.2}to{opacity:1}}.bossrow{border-color:#b8902a;background:linear-gradient(135deg,#2b2410,#3a2c08)}.zone{cursor:pointer}.zone:hover circle:first-child{stroke-width:4}
+.mapw{border-radius:16px;overflow:hidden;border:1px solid var(--line);perspective:700px;background:#0b2742}.mapw svg{display:block;width:100%;transition:transform .4s var(--ease);transform-origin:50% 60%}.waves{animation:wv 6s ease-in-out infinite alternate}@keyframes wv{to{transform:translateX(8px)}}.zone:hover{transform-box:fill-box}.bglow{animation:bgl 2.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes bgl{from{opacity:.45;transform:scale(.85)}to{opacity:1;transform:scale(1.1)}}.spark{animation:spk 1.6s ease-in-out infinite alternate}@keyframes spk{from{opacity:.2}to{opacity:1}}body.myturn #app>.box:first-of-type,body.oppturn #app>.box:first-of-type{position:relative;padding-top:44px;transition:border-color .3s var(--ease),box-shadow .3s var(--ease)}
+body.myturn #app>.box:first-of-type{border:2px solid #3fa0ff;animation:tglow 1.6s ease-in-out infinite alternate}body.oppturn #app>.box:first-of-type{border:2px solid #2ecc71}
+body.myturn #app>.box:first-of-type::before,body.oppturn #app>.box:first-of-type::before{position:absolute;left:0;right:0;top:0;padding:8px 14px;font-weight:800;letter-spacing:.3px;border-radius:12px 12px 0 0}
+body.myturn #app>.box:first-of-type::before{content:"🔵 YOUR TURN";background:#3fa0ff;color:#04162b}body.oppturn #app>.box:first-of-type::before{content:"🟢 OPPONENT'S TURN · wait";background:#2ecc71;color:#05210f}
+@keyframes tglow{from{box-shadow:0 0 0 0 #3fa0ff00}to{box-shadow:0 0 18px 2px #3fa0ff66}}
+.b3d{perspective:650px}.bgrid{transform:rotateX(24deg);transform-origin:50% 80%;padding:6px;border-radius:12px;background:linear-gradient(180deg,#06243f,#0b3a63);box-shadow:0 18px 24px -10px #000c,inset 0 0 0 2px #1f5f93}
+.bgrid .bc{border:0!important;border-radius:6px!important;transition:transform .15s var(--ease)}.bgrid .bc.sea{background:linear-gradient(160deg,#0f4f80,#0a3558)!important;box-shadow:inset 0 -3px 0 #07243d}
+.bgrid .bc.ship{background:linear-gradient(180deg,#9aa6b8,#5b6577)!important;box-shadow:inset 0 -5px 0 #3a4250,0 3px 0 #0008;transform:translateY(-2px)}.bgrid .bc.selship{background:linear-gradient(180deg,#ffd84d,#c99a12)!important}
+.bgrid .bc.miss{background:radial-gradient(circle,#2b7bb8,#0a3558)!important}.bgrid .bc.hit{background:radial-gradient(circle,#ff7a3d,#5a1c22)!important;box-shadow:0 0 10px #ff5a2a88}
+.bgrid .bc.new.hit{animation:boom .6s var(--ease)}.bgrid .bc.new.miss{animation:splash .6s var(--ease)}@keyframes boom{0%{transform:scale(.4)}50%{transform:scale(1.35)}100%{transform:none}}@keyframes splash{0%{transform:scale(.6);opacity:.3}60%{transform:scale(1.2)}100%{transform:none}}
+.bgrid .bc.sea:hover:not([style*="cursor:default"]){transform:translateY(-2px);filter:brightness(1.3)}
+.bossrow{border-color:#b8902a;background:linear-gradient(135deg,#2b2410,#3a2c08)}.zone{cursor:pointer}.zone:hover circle:first-child{stroke-width:4}
 .zl{font-size:9.5px;font-weight:700;fill:#fff;paint-order:stroke;stroke:#0008;stroke-width:3px}.zp{font-size:9px;font-weight:800;fill:#ffe066;paint-order:stroke;stroke:#0009;stroke-width:3px}
 .zlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px;margin:12px 0}.zrow{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--tx);font:inherit;cursor:pointer;text-align:left}.zdot{width:12px;height:12px;border-radius:50%}
 </style></head><body><div class="wrap">
@@ -210,7 +221,7 @@ function endBox(res,o,w,extra){return `<div class="box" style="text-align:center
 function endWire(){$("hm").onclick=home;$("rm").onclick=rematch;}
 async function rematch(){const d=duParse(R.code),nc=duMake(DU_N.indexOf(d.n),DU_W.indexOf(d.w),d.noqz),nr=nc+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,2).padEnd(2,"x");
   const ps={};players().forEach(p=>ps[p.id]={name:p.name,i:0,right:0,tenths:0});
-  await fetch(DB+"/duel/"+nr+".json",{method:"PUT",body:JSON.stringify({code:nc,host:me,mode:R.mode||"duel",tl:R.tl||0,sl:R.sl||60,f:R.f||null,created:Date.now(),p:ps})});await api("next","PUT",nr);}
+  await fetch(DB+"/duel/"+nr+".json",{method:"PUT",body:JSON.stringify({code:nc,host:me,mode:R.mode||"duel",tl:R.tl||0,sl:R.sl||60,f:R.f||null,wn:R.wn||7,wpl:!!R.wpl,created:Date.now(),p:ps})});await api("next","PUT",nr);}
 /* ---------- ❌⭕ Tic-Tac-Toe ---------- */
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const tIds=()=>duQs(Object.assign({},duParse(R.code),{n:80}));
@@ -268,8 +279,8 @@ function kartUpd(){const o=opp();if(!K)return;
   kartTrack();}
 
 /* ===== batch 2: multiplayer rooms, Elimination, Speed round, Battleship, Wall Go (2026-12-11) ===== */
-Object.assign(MODES,{elim:"🔥 Elimination",speed:"⚡ Speed round",bship:"🚢 Battleship",wall:"🧱 Wall Go"});
-const MAXP={duel:8,kart:6,elim:8,speed:8,ttt:2,bship:2,wall:2};
+Object.assign(MODES,{elim:"🔥 Elimination",speed:"⚡ Speed round",bship:"🚢 Battleship",wall:"🧱 Wall Go 2"});
+const MAXP={duel:8,kart:6,elim:8,speed:8,ttt:2,bship:2,wall:3};
 const arr=v=>Array.isArray(v)?v:v&&typeof v==="object"?Object.values(v):[];
 function players(){const e=Object.entries((R&&R.p)||{}).map(([id,v])=>Object.assign({id},v));return e.sort((a,b)=>(b.id===R.host)-(a.id===R.host)||String(a.name).localeCompare(String(b.name)));}
 function others(){return players().filter(p=>p.id!==me);}
@@ -355,8 +366,8 @@ function bRender(){clearInterval(tTick);const bs=R.bs,o=others()[0],P=R.p||{},my
   if(bs.win){ended=true;const d=settle(id=>id===bs.win?1:0,"🚢 "+(bs.win===me?"sank their fleet":"fleet sunk"));
     app.innerHTML=rankBox(players().map(p=>({id:p.id,name:p.name,txt:p.id===bs.win?"👑 fleet afloat":"🌊 sunk"})).sort((a,b)=>(b.id===bs.win)-(a.id===bs.win)),d,bs.win===me?"🏆 You sank their fleet!":"💀 "+esc(o?o.name:"?")+" sank your fleet");endWire();}
   else app.innerHTML="";
-  const grid=(cells,show,shotsOn,click)=>{let h=`<div style="display:grid;grid-template-columns:repeat(${BN},1fr);gap:4px;max-width:300px">`;for(let i=0;i<BN*BN;i++){const s=shotsOn.includes(i),sh=cells.includes(i);
-    h+=`<button class="btn" data-c="${i}" style="aspect-ratio:1;height:auto;padding:0;font-size:18px;${click&&!s?"":"cursor:default;"}background:${s?(sh?"#5a1c22":"#13324a"):show&&sh?"#2b3550":"#10131a"}">${s?(sh?"💥":"🌊"):show&&sh?"🚢":""}</button>`;}return h+"</div>";};
+  const grid=(cells,show,shotsOn,click)=>{let h=`<div class="b3d"><div class="bgrid" style="display:grid;grid-template-columns:repeat(${BN},1fr);gap:4px;max-width:300px">`;for(let i=0;i<BN*BN;i++){const s=shotsOn.includes(i),sh=cells.includes(i);
+    h+=`<button class="btn bc ${s?(sh?"hit":"miss"):show&&sh?"ship":"sea"}${bs.last&&bs.last.shot===i&&s?" new":""}" data-c="${i}" style="aspect-ratio:1;height:auto;padding:0;font-size:18px;${click&&!s?"":"cursor:default;"}background:${s?(sh?"#5a1c22":"#13324a"):show&&sh?"#2b3550":"#10131a"}">${s?(sh?"💥":"🌊"):show&&sh?"🚢":""}</button>`;}return h+"</div></div>";};
   const box=document.createElement("div");box.className="box";
   box.innerHTML=`<div class="top"><span><b>${bs.win?"Game over":myTurn?(bs.ph==="q"?"Your turn: answer to earn a shot":"🎯 Fire! Pick a square on their waters"):esc(o?o.name:"")+(bs.ph==="q"?" is answering…":" is aiming…")}</b></span><span id="tm"></span></div>
    <div class="row" style="align-items:flex-start;margin-top:8px"><div style="flex:1 1 240px;max-width:320px"><div class="dim">Their waters (${theirs.length?"":""}${mine.filter(x=>th.includes(x)).length}/${th.length} hits)</div>${grid(th,false,mine,myTurn&&bs.ph==="fire")}</div>
@@ -373,7 +384,7 @@ function bFire(c){const bs=R.bs;if(!bs||bs.turn!==me||bs.ph!=="fire")return;cons
   const hit=th.includes(c),win=th.every(x=>mine.includes(x))?me:null;
   api("bs","PUT",{turn:hit&&!win?me:o.id,ph:"q",n:bs.n+1,shots,win,last:{pid:me,qid:bIds()[bs.n%400],shot:c,hit}});}
 /* ---------- 🧱 Wall Go (Devil's Plan style) ---------- */
-const WN=7,wk=(a,b)=>Math.min(a,b)+"_"+Math.max(a,b);
+let WN=7;const wk=(a,b)=>Math.min(a,b)+"_"+Math.max(a,b);
 function wInit(){const ps=players(),A=R.host,B=(ps.find(p=>p.id!==A)||{}).id;return{wg:{pc:{[A]:[8,40],[B]:[12,36]},w:["x"],turn:A,ph:"q",n:0,mv:-1,t:0}};}
 const wNb=c=>{const r=Math.floor(c/WN),k=c%WN,o=[];if(r>0)o.push([c-WN,"⬆️"]);if(r<WN-1)o.push([c+WN,"⬇️"]);if(k>0)o.push([c-1,"⬅️"]);if(k<WN-1)o.push([c+1,"➡️"]);return o;};
 function wRegions(walls){const seen=new Array(WN*WN).fill(-1),regs=[];for(let s=0;s<WN*WN;s++){if(seen[s]>=0)continue;const st=[s],cells=[];seen[s]=regs.length;while(st.length){const c=st.pop();cells.push(c);wNb(c).forEach(([n])=>{if(seen[n]<0&&!walls.has(wk(c,n))){seen[n]=regs.length;st.push(n);}});}regs.push(cells);}return regs;}
@@ -382,19 +393,19 @@ function wScore(g){const walls=new Set(arr(g.w)),regs=wRegions(walls),own={};let
 function wReach(g,from){const walls=new Set(arr(g.w)),occ=new Set();Object.values(g.pc).forEach(ps=>arr(ps).forEach(p=>occ.add(p)));occ.delete(from);
   const out=new Set([from]);let fr=[from];for(let s=0;s<2;s++){const nf=[];fr.forEach(c=>wNb(c).forEach(([n])=>{if(!walls.has(wk(c,n))&&!occ.has(n)&&!out.has(n)){out.add(n);nf.push(n);}}));fr=nf;}return out;}
 let W={sel:-1};
-function wRender(){clearInterval(tTick);const g=R.wg,o=others()[0],A=R.host,col=id=>id===A?"🔴":"🔵",myTurn=g.turn===me&&!g.end,walls=new Set(arr(g.w)),mypc=arr(g.pc[me]);
+function wRender(){clearInterval(tTick);const g=R.wg;g.pc=g.pc||{};const o=others()[0],A=R.host,col=id=>["🔴","🔵","🟢"][Math.max(0,arr(g.ord).indexOf(id))],myTurn=g.turn===me&&!g.end,walls=new Set(arr(g.w)),mypc=arr(g.pc[me]);
   const {sc}=wScore(g);
   if(g.end){ended=true;const d=settle(id=>sc[id]||0,"🧱 "+(sc[me]||0)+" vs "+(o?sc[o.id]||0:0)+" squares");
     app.innerHTML=rankBox(players().map(p=>({id:p.id,name:p.name,txt:(sc[p.id]||0)+" squares"})).sort((a,b)=>(sc[b.id]||0)-(sc[a.id]||0)),d,(sc[me]||0)>(o?sc[o.id]||0:0)?"🏆 You claimed more land!":(sc[me]||0)===(o?sc[o.id]||0:0)?"🤝 Draw":"💀 "+esc(o?o.name:"?")+" claimed more");endWire();}
   else app.innerHTML="";
   const reach=myTurn&&g.ph==="move"&&W.sel>=0?wReach(g,W.sel):new Set();
   const box=document.createElement("div");box.className="box";
-  const msg=g.end?"Game over":myTurn?{q:"Your turn: answer right to move + build a wall. Wrong = turn skipped",move:W.sel<0?"Tap one of your pieces "+col(me):"Tap a glowing square (up to 2 steps)",wall:g.mv>=0||W.sel>=0?"Now pick a side for your wall 👇":"Tap one of your pieces "+col(me)+" to build a wall next to it"}[g.ph]:esc(o?o.name:"")+" is "+({q:"answering…",move:"moving…",wall:"building a wall…"}[g.ph]);
-  let h=`<div class="top"><span><b>${msg}</b></span><span id="tm"></span></div><p class="dim" style="margin:4px 0">You ${col(me)} ${sc[me]||0} · ${o?esc(o.name)+" "+col(o.id)+" "+(sc[o.id]||0):""} sealed squares · turn ${g.t+1}/60</p>
+  const msg=g.end?"Game over":myTurn?{q:"Your turn: answer right to move + build a wall. Wrong = turn skipped",move:W.sel<0?"Tap one of your pieces "+col(me):"Tap a glowing square (up to 2 steps)",wall:g.mv>=0||W.sel>=0?"Now pick a side for your wall 👇":"Tap one of your pieces "+col(me)+" to build a wall next to it"}[g.ph]:esc((R.p[g.turn]||{}).name||"")+" is "+({q:"answering…",move:"moving…",wall:"building a wall…",place:"placing a piece…"}[g.ph]);
+  let h=`<div class="top"><span><b>${msg}</b></span><span id="tm"></span></div><p class="dim" style="margin:4px 0">${players().map(p=>(p.id===me?"You":esc(p.name))+" "+col(p.id)+" "+(sc[p.id]||0)).join(" · ")} sealed squares · turn ${g.t+1}/${wMax(g)}</p>
    <div id="wb" style="display:grid;grid-template-columns:repeat(${WN},1fr);max-width:380px;margin:8px auto;border:3px solid #cfd3dc">`;
   for(let c=0;c<WN*WN;c++){const r=Math.floor(c/WN),k=c%WN,b=(n)=>walls.has(wk(c,n))?"4px solid #f5a623":"1px solid #2a2f3d";
     let pc="";Object.entries(g.pc).forEach(([id,ps])=>{if(arr(ps).includes(c))pc=col(id);});
-    h+=`<div data-c="${c}" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:24px;background:${reach.has(c)?"#2c2560":W.sel===c||g.mv===c?"#3a2f00":"#10131a"};border-top:${r>0?b(c-WN):"0"};border-left:${k>0?b(c-1):"0"};cursor:pointer">${pc}</div>`;}
+    h+=`<div data-c="${c}" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:${WN>9?15:WN>7?19:24}px;background:${reach.has(c)?"#2c2560":W.sel===c||g.mv===c?"#3a2f00":"#10131a"};border-top:${r>0?b(c-WN):"0"};border-left:${k>0?b(c-1):"0"};cursor:pointer">${pc}</div>`;}
   h+=`</div><div id="wwall" class="row" style="justify-content:center"></div><div id="wq"></div>`;box.innerHTML=h;app.appendChild(box);
   if(g.last){const q=Q[g.last.qid],e=document.createElement("div");e.className="expl";e.textContent=(g.last.pid===me?"You":(o?o.name:"?"))+(g.last.ok?" answered right ✅":" answered wrong ❌, it was "+LET[q.a]+". "+(q.e||""));box.appendChild(e);}
   if(myTurn&&g.ph==="move")box.querySelectorAll("[data-c]").forEach(d=>{const c=+d.dataset.c;if(W.sel<0&&mypc.includes(c))d.classList.add("pulse");d.onclick=()=>{if(mypc.includes(c)&&(W.sel<0||!reach.has(c)||c===W.sel)){W.sel=c===W.sel&&reach.has(c)?W.sel:c;if(c===W.sel&&W.sel>=0&&W.picked){}W.picked=1;wRender();return;}
@@ -407,9 +418,9 @@ function wRender(){clearInterval(tTick);const g=R.wg,o=others()[0],A=R.host,col=
   if(!g.end&&g.ph==="q"){const qid=bIds()[g.n%400],q=Q[qid],lim=LIM(q),key="w"+g.n,t0=E.wk===key?E.wt:(E.wk=key,E.wt=Date.now());qBox($("wq"),q,k=>wAns(k),!myTurn);
     const tk=()=>{const left=Math.ceil(lim-(Date.now()-t0)/1000);$("tm").textContent=Math.max(0,left)+"s";if(left<=0&&myTurn)wAns(-1);};tk();tTick=setInterval(tk,250);}}
 function wAns(k){const g=R.wg;if(!g||g.turn!==me||g.ph!=="q"||E.wa===g.n)return;E.wa=g.n;clearInterval(tTick);const qid=bIds()[g.n%400],ok=k===Q[qid].a;W.sel=-1;
-  const o_=others()[0];api("wg","PUT",ok?Object.assign({},g,{ph:"move",mv:-1,last:{pid:me,qid,ok}}):Object.assign({},g,{turn:o_?o_.id:me,ph:"q",n:g.n+1,mv:-1,t:g.t+1,end:g.t+1>=60,last:{pid:me,qid,ok}}));}
-function wWall(a,b){const g=R.wg;if(!g||g.turn!==me||g.ph!=="wall")return;const w=arr(g.w).slice();if(a>=0)w.push(wk(a,b));const o=others()[0],ng=Object.assign({},g,{w,turn:o?o.id:me,ph:"q",n:g.n+1,mv:-1,t:g.t+1});W.sel=-1;
-  const s=wScore(ng);if(s.over||ng.t>=60)ng.end=true;api("wg","PUT",ng);}
+  const o_=others()[0];api("wg","PUT",ok?Object.assign({},g,{ph:"move",mv:-1,last:{pid:me,qid,ok}}):Object.assign({},g,{turn:wNext(g,me),ph:"q",n:g.n+1,mv:-1,t:g.t+1,end:g.t+1>=wMax(g),last:{pid:me,qid,ok}}));}
+function wWall(a,b){const g=R.wg;if(!g||g.turn!==me||g.ph!=="wall")return;const w=arr(g.w).slice();if(a>=0)w.push(wk(a,b));const ng=Object.assign({},g,{w,turn:wNext(g,me),ph:"q",n:g.n+1,mv:-1,t:g.t+1});W.sel=-1;
+  const s=wScore(ng);if(s.over||ng.t>=wMax(g))ng.end=true;api("wg","PUT",ng);}
 
 /* ===== batch 3: lobby redesign + profile (name only) saved in Firebase (2026-12-11) ===== */
 const MODEINFO=[
@@ -419,7 +430,7 @@ const MODEINFO=[
  ["speed","⚡","Speed round","60 seconds. Answer as many as you can. Highest score wins.","2-8","#f5c518"],
  ["ttt","❌⭕","Tic-Tac-Toe","Answer a square's question to claim it. Three in a row wins.","2","#2ecc71"],
  ["bship","🚢","Battleship","Right answer = one shot at their fleet. Sink every ship.","2","#3fb6ff"],
- ["wall","🧱","Wall Go","Right = move + build a wall. Seal off the most land.","2","#c58bff"]];
+ ["wall","🧱","Wall Go 2","Right = move up to 2 + build a wall. Wrong = turn skipped. Seal off the most land.","2-3","#c58bff"]];
 const RANKS=[[0,"🪨","Pebble"],[1200,"🥉","Bronze"],[2000,"🥈","Silver"],[3500,"🥇","Gold"],[6000,"💠","Platinum"],[10000,"💎","Diamond"],[20000,"👑","Master"],[50000,"🌋","Magma Legend"]];
 const rankOf=a=>RANKS.filter(r=>a>=r[0]).pop();
 let selMode="duel";
@@ -463,7 +474,7 @@ function home(){ended=false;K=null;S=null;clearInterval(kTick);clearInterval(tTi
   document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{selMode=b.dataset.m;upd();});upd();
   const nmOk=()=>{if(!myName&&$("nm"))myName=$("nm").value.trim().slice(0,16);if(!myName){toast("Type a name first");if($("nm"))$("nm").focus();return false;}localStorage.setItem("arena-name",myName);return true;};
   $("mk").onclick=async()=>{if(!nmOk())return;const code=duMake(+$("n").value,+$("w").value,false);room=code+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,2).padEnd(2,"x");
-    try{await api("","PUT",{code,host:me,mode:selMode,tl:+$("tl").value,sl:+$("sl").value,f:qfRoom(),created:Date.now(),p:{[me]:{name:myName,i:0,right:0,tenths:0}}});}catch(e){toast("Couldn't create the room");return;}enter();};
+    try{await api("","PUT",{code,host:me,mode:selMode,tl:+$("tl").value,sl:+$("sl").value,f:qfRoom(),wn:wOpt().wn,wpl:wOpt().wpl,created:Date.now(),p:{[me]:{name:myName,i:0,right:0,tenths:0}}});}catch(e){toast("Couldn't create the room");return;}enter();};
   $("jn").onclick=()=>{if(!nmOk())return;const c=$("rc").value.trim().toLowerCase();if(!/^[a-z0-9]{3,8}$/.test(c)){toast("Room codes look like 417kx");return;}join(c);};
   $("rc").onkeydown=e=>{if(e.key==="Enter")$("jn").click();};
   if(H.length){const bx=$("rec");bx.className="box";bx.innerHTML=`<h3>🏟️ Recent games</h3>`+H.slice(0,8).map(x=>`<div class="pl"><span>${x.res>0?"🏆":x.res<0?"💀":"🤝"} vs ${esc(x.opp)} · ${esc(x.lbl||((x.me||0)+"/"+(x.n||0)))}</span><span style="color:${x.res>0?"var(--ok)":x.res<0?"var(--bad)":"var(--dim)"}">${x.res>0?"+":x.res<0?"−":"±"}${(x.res?x.w:0).toLocaleString()}</span></div>`).join("");}}
@@ -567,12 +578,12 @@ function botTick(){if(!R||!R.start||R.host!==me||!R.p)return;const m=R.mode||"du
         hits.forEach(c=>[c-BN,c+BN,c%BN?c-1:-1,(c+1)%BN?c+1:-1].forEach(n=>{if(n>=0&&n<BN*BN&&!mine.includes(n))cand.push(n);}));
         if(!cand.length)for(let i=0;i<BN*BN;i++)if(!mine.includes(i))cand.push(i);const c=cand[Math.floor(Math.random()*cand.length)];const nm=mine.concat([c]);shots[id]=nm;
         const hit=th.includes(c),win=th.every(x=>nm.includes(x))?id:null;api("bs","PUT",{turn:hit&&!win?id:o.id,ph:"q",n:bs.n+1,shots,win,last:{pid:id,qid,shot:c,hit}});}}
-    else if(m==="wall"){const g=R.wg;if(!g||g.end||g.turn!==id)return;const key=g.n+g.ph;if(st.key!==key){st.key=key;st.t=now+rnd(2000,6000);return;}if(now<st.t)return;st.key="done"+key;
+    else if(m==="wall"){const g=R.wg;if(!g||g.end||g.turn!==id||g.ph==="place")return;const key=g.n+g.ph;if(st.key!==key){st.key=key;st.t=now+rnd(2000,6000);return;}if(now<st.t)return;st.key="done"+key;
       const o=others_[0],mine=arr(g.pc[id]),walls=new Set(arr(g.w));
-      if(g.ph==="q"){const qid=bIds()[g.n%400],ok=bPick(Q[qid],acc)===Q[qid].a;api("wg","PUT",ok?Object.assign({},g,{ph:"move",mv:-1,last:{pid:id,qid,ok}}):Object.assign({},g,{turn:o.id,ph:"q",n:g.n+1,mv:-1,t:g.t+1,end:g.t+1>=60,last:{pid:id,qid,ok}}));}
+      if(g.ph==="q"){const qid=bIds()[g.n%400],ok=bPick(Q[qid],acc)===Q[qid].a;api("wg","PUT",ok?Object.assign({},g,{ph:"move",mv:-1,last:{pid:id,qid,ok}}):Object.assign({},g,{turn:wNext(g,id),ph:"q",n:g.n+1,mv:-1,t:g.t+1,end:g.t+1>=wMax(g),last:{pid:id,qid,ok}}));}
       else if(g.ph==="move"){const pc0=mine[Math.floor(Math.random()*mine.length)],rs=[...wReach(g,pc0)],to=rs[Math.floor(Math.random()*rs.length)];const pc=Object.assign({},g.pc);pc[id]=mine.map(p=>p===pc0?to:p);api("wg","PUT",Object.assign({},g,{pc,ph:"wall",mv:to}));}
       else{const base=g.mv>=0?g.mv:mine[Math.floor(Math.random()*mine.length)],opts=wNb(base).filter(([n])=>!walls.has(wk(base,n))),w=arr(g.w).slice();
-        if(opts.length){const pk=opts[Math.floor(Math.random()*opts.length)];w.push(wk(base,pk[0]));}const ng=Object.assign({},g,{w,turn:o.id,ph:"q",n:g.n+1,mv:-1,t:g.t+1});if(wScore(ng).over||ng.t>=60)ng.end=true;api("wg","PUT",ng);}}});}
+        if(opts.length){const pk=opts[Math.floor(Math.random()*opts.length)];w.push(wk(base,pk[0]));}const ng=Object.assign({},g,{w,turn:wNext(g,id),ph:"q",n:g.n+1,mv:-1,t:g.t+1});if(wScore(ng).over||ng.t>=wMax(g))ng.end=true;api("wg","PUT",ng);}}});}
 setInterval(botTick,400);
 /* lobby: add-bot buttons + auto start for "Play a bot" */
 {const _lobby=lobby;lobby=function(){_lobby();if(!R||R.host!==me||R.start)return;const cap=MAXP[R.mode||"duel"]||2,ps=players();
@@ -586,7 +597,7 @@ setInterval(botTick,400);
   $("pbot").onclick=async()=>{if(!myName&&$("nm"))myName=$("nm").value.trim().slice(0,16);if(!myName){myName="Player";}localStorage.setItem("arena-name",myName);
     const code=duMake(+$("n").value,0,false);room=code+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,2).padEnd(2,"x");
     const bid="bot1"+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,3);BT={};
-    try{await api("","PUT",{code,host:me,mode:selMode,tl:+$("tl").value,sl:+$("sl").value,f:qfRoom(),created:Date.now(),p:{[me]:{name:myName,i:0,right:0,tenths:0},[bid]:botEntry(+$("blv").value,1)}});}catch(e){toast("Couldn't create the room");return;}
+    try{await api("","PUT",{code,host:me,mode:selMode,tl:+$("tl").value,sl:+$("sl").value,f:qfRoom(),wn:wOpt().wn,wpl:wOpt().wpl,created:Date.now(),p:{[me]:{name:myName,i:0,right:0,tenths:0},[bid]:botEntry(+$("blv").value,1)}});}catch(e){toast("Couldn't create the room");return;}
     autoStart=true;enter();};};}
 
 /* ===== batch 6: ⚙️ question picker, 📊 mastery tracking, 🗺️ Study Map ===== */
@@ -722,6 +733,61 @@ let inPrac=false;
 {const _m=mapView;mapView=function(){inPrac=false;_m();$("back").textContent="← Lobby";};}
 {const _h=home;home=function(){inPrac=false;_h();$("back").textContent="← Lobby";};}
 {const _g=goBack;goBack=function(){if(inPrac){mapView();return;}_g();};}
+
+/* ===== batch 9: Wall Go options: 3 players, board size, place your own pieces ===== */
+const wMax=g=>g.max||60;
+function wNext(g,id){const o=arr(g.ord);if(!o.length){const x=others()[0];return x?x.id:id;}return o[(o.indexOf(id)+1)%o.length];}
+const wOpt=()=>({wn:+(($("wn")||{}).value||7),wpl:!!($("wpl")&&$("wpl").checked)});
+function wInit(){const A=R.host,ps=players(),ord=[A].concat(ps.filter(p=>p.id!==A).map(p=>p.id)).slice(0,3),N=R.wn||7,m=Math.floor(N/2),c=(r,k)=>r*N+k;
+  const starts=[[c(1,1),c(N-2,N-2)],[c(1,N-2),c(N-2,1)],[c(m,1),c(m,N-2)]],pc={};if(!R.wpl)ord.forEach((id,i)=>pc[id]=starts[i]);
+  WN=N;return{wg:{N,ord,pc,w:["x"],turn:A,ph:R.wpl?"place":"q",n:0,mv:-1,t:0,max:Math.round(30*ord.length*N/7)}};}
+{const _o=onState;onState=function(){if(R&&R.wg&&R.wg.N)WN=R.wg.N;_o();};}
+{const _bt=botTick;botTick=function(){if(R&&R.wg&&R.wg.N)WN=R.wg.N;_bt();};}
+const wPlaced=g=>arr(g.ord).reduce((a,id)=>a+arr((g.pc||{})[id]).length,0);
+function wPlace(g,id,c){const pc=Object.assign({},g.pc||{});pc[id]=arr(pc[id]).concat([c]);const ng=Object.assign({},g,{pc});
+  if(wPlaced(ng)>=arr(g.ord).length*2){ng.ph="q";ng.turn=arr(g.ord)[0];}else ng.turn=wNext(g,id);api("wg","PUT",ng);}
+{const _wr=wRender;wRender=function(){if(R&&R.wg&&R.wg.N)WN=R.wg.N;_wr();const g=R.wg;if(!g||g.ph!=="place"||g.end)return;
+  const occ=new Set();Object.values(g.pc||{}).forEach(ps=>arr(ps).forEach(p=>occ.add(p)));const mine=arr((g.pc||{})[me]).length;
+  const t=document.querySelector("#app .top b");if(t)t.textContent=g.turn===me?"Place your piece "+(mine+1)+" of 2: tap any empty square":(esc((R.p[g.turn]||{}).name||"")+" is placing a piece…");
+  if(g.turn===me)document.querySelectorAll("#wb [data-c]").forEach(d=>{const c=+d.dataset.c;if(!occ.has(c)){d.style.background="#1c2a1c";d.onclick=()=>{if(R.wg.turn===me&&R.wg.ph==="place")wPlace(R.wg,me,c);};}});};}
+/* bots place their pieces */
+let wBotT=0;setInterval(()=>{const g=R&&R.wg;if(!g||g.ph!=="place"||g.end||R.host!==me||!isBot(g.turn))return;if(!wBotT){wBotT=Date.now()+1200;return;}if(Date.now()<wBotT)return;wBotT=0;
+  const occ=new Set();Object.values(g.pc||{}).forEach(ps=>arr(ps).forEach(p=>occ.add(p)));const N=g.N||7,free=[];for(let i=0;i<N*N;i++){const r=Math.floor(i/N),k=i%N;if(!occ.has(i)&&r>0&&k>0&&r<N-1&&k<N-1)free.push(i);}
+  wPlace(g,g.turn,free[Math.floor(Math.random()*free.length)]);},400);
+/* lobby options */
+{const _h=home;home=function(){_h();const mk=$("mk");if(!mk)return;const row=document.createElement("div");row.className="row";row.id="wopt";row.style.margin="6px 0";
+  row.innerHTML=`<label>🧱 Board <select id="wn"><option value="7">7×7</option><option value="9">9×9</option><option value="11">11×11</option></select></label><label class="ck"><input type="checkbox" id="wpl"> Place your own pieces</label>`;
+  const ql=document.querySelector(".qfline")||mk;ql.before(row);const vis=()=>row.style.display=selMode==="wall"?"":"none";vis();document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",vis));};}
+/* 🔵 your turn / 🟢 opponent's turn banner in turn-based modes */
+function turnCls(){const m=R&&R.start&&R.mode,st=m==="ttt"?R.t:m==="bship"?R.bs:m==="wall"?R.wg:m==="dots"?R.db:m==="snake"?R.sn:null;
+  const on=!!(st&&!st.win&&!st.end&&st.turn&&!ended);document.body.classList.toggle("myturn",on&&st.turn===me);document.body.classList.toggle("oppturn",on&&st.turn!==me);}
+{const _o=onState;onState=function(){_o();requestAnimationFrame(turnCls);};}
+{const _h=home;home=function(){document.body.classList.remove("myturn","oppturn");_h();};}
+{const _m=mapView;mapView=function(){document.body.classList.remove("myturn","oppturn");_m();};}
+
+/* ===== batch 10: ⚓ Battleship: place your own ships, 3D look ===== */
+function bInit(){const o={bs:{turn:R.host,ph:"setup",n:0,rdy:{}}};players().forEach(p=>{o["p/"+p.id+"/ships"]=bRand();if(isBot(p.id))o.bs.rdy[p.id]=true;});return o;}
+const bSplit=cs=>{const out=[];let i=0;SHIPS.forEach(L=>{out.push(cs.slice(i,i+L));i+=L;});return out;};
+let BS={sel:-1};
+function bFits(cells,skip,all){return cells.every(c=>c>=0&&c<BN*BN)&&cells.every(c=>!all.some((s,j)=>j!==skip&&s.includes(c)));}
+function bShip(head,L,hz){const r=Math.floor(head/BN),k=head%BN,out=[];for(let i=0;i<L;i++){if(hz){if(k+i>=BN)return null;out.push(head+i);}else{if(r+i>=BN)return null;out.push(head+i*BN);}}return out;}
+function bSetup(){const bs=R.bs,P=R.p||{},ships=bSplit(arr(P[me]&&P[me].ships)),rdy=bs.rdy||{},iam=!!rdy[me],ps=players();
+  if(R.host===me&&ps.every(p=>rdy[p.id])){api("bs","PATCH",{ph:"q",rdy:null});return;}
+  const own=c=>ships.findIndex(s=>s.includes(c));
+  let h=`<div class="box"><div class="top"><span><b>${iam?"✅ Ready! Waiting for "+ps.filter(p=>!rdy[p.id]).map(p=>esc(p.name)).join(", "):"⚓ Place your fleet"}</b></span></div>
+   <p class="dim" style="margin:4px 0 8px;font-size:13px">${iam?"":"Tap a ship to pick it, then tap where its front should go. ↻ turns it."}</p>
+   <div class="b3d"><div class="bgrid setup" style="display:grid;grid-template-columns:repeat(${BN},1fr);gap:4px;max-width:320px;margin:auto">`;
+  for(let i=0;i<BN*BN;i++){const j=own(i);h+=`<button class="btn bc ${j>=0?"ship":"sea"}${j>=0&&j===BS.sel?" selship":""}" data-c="${i}" style="aspect-ratio:1;padding:0;font-size:16px">${j>=0?"🚢":""}</button>`;}
+  h+=`</div></div><div class="row" style="justify-content:center;margin-top:12px">${iam?"":`<button class="btn" id="brot"${BS.sel<0?" disabled":""}>↻ Turn ship</button><button class="btn" id="brnd">🔀 Shuffle</button><button class="btn p" id="brdy">✅ Ready</button>`}</div></div>`;
+  app.innerHTML=h;if(iam)return;
+  const save=s=>api("p/"+me+"/ships","PUT",s.flat());
+  app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const c=+b.dataset.c,j=own(c);if(j>=0){BS.sel=j===BS.sel?-1:j;bSetup();return;}
+    if(BS.sel<0){toast("Tap one of your ships first");return;}const s=ships[BS.sel],hz=s.length>1&&s[1]-s[0]===1,ns=bShip(c,s.length,hz);
+    if(!ns||!bFits(ns,BS.sel,ships)){toast("Doesn't fit there");return;}ships[BS.sel]=ns;save(ships);});
+  $("brot").onclick=()=>{const s=ships[BS.sel],hz=s.length>1&&s[1]-s[0]===1,ns=bShip(s[0],s.length,!hz);if(!ns||!bFits(ns,BS.sel,ships)){toast("No room to turn it here");return;}ships[BS.sel]=ns;save(ships);};
+  $("brnd").onclick=()=>{BS.sel=-1;api("p/"+me+"/ships","PUT",bRand());};
+  $("brdy").onclick=()=>{BS.sel=-1;api("bs/rdy/"+me,"PUT",true);};}
+{const _br=bRender;bRender=function(){if(R.bs&&R.bs.ph==="setup"){clearInterval(tTick);return bSetup();}_br();};}
 
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
