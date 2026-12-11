@@ -750,7 +750,7 @@ let inPrac=false;
 /* ===== batch 9: Wall Go options: 3 players, board size, place your own pieces ===== */
 const wMax=g=>g.max||60;
 function wNext(g,id){const o=arr(g.ord);if(!o.length){const x=others()[0];return x?x.id:id;}return o[(o.indexOf(id)+1)%o.length];}
-const wOpt=()=>({wn:+(($("wn")||{}).value||7),wpl:!!($("wpl")&&$("wpl").checked)});
+const wOpt=()=>({wn:selMode==="wall2"?+(($("wn")||{}).value||7):7,wpl:!!($("wpl")&&$("wpl").checked&&(selMode==="wall"||selMode==="wall2"))});
 function wInit(){const A=R.host,ps=players(),ord=[A].concat(ps.filter(p=>p.id!==A).map(p=>p.id)).slice(0,3),N=R.wn||7,m=Math.floor(N/2),c=(r,k)=>r*N+k;
   const starts=[[c(1,1),c(N-2,N-2)],[c(1,N-2),c(N-2,1)],[c(m,1),c(m,N-2)]],pc={};if(!R.wpl)ord.forEach((id,i)=>pc[id]=starts[i]);
   WN=N;return{wg:{N,ord,pc,w:["x"],turn:A,ph:R.wpl?"place":"q",n:0,mv:-1,t:0,max:Math.round(30*ord.length*N/7)}};}
@@ -882,10 +882,10 @@ let DBT={};setInterval(()=>{if(!R||!R.start||R.host!==me)return;const m=R.mode,s
 const BOARD=["ttt","bship","wall","wall2","dots","snake"];
 /* create rooms: wall2 is a Wall Go room with v2 options */
 function roomExtra(){return{mode:selMode==="wall2"?"wall":selMode,v2:selMode==="wall2",nq:!!($("nq")&&$("nq").checked&&BOARD.includes(selMode))};}
-{const _wi=wInit;wInit=function(){if(!R.v2){R.wn=7;R.wpl=false;}const o=_wi();if(!R.v2){o.wg.ord=o.wg.ord.slice(0,2);}return o;};}
+{const _wi=wInit;wInit=function(){if(!R.v2){R.wn=7;}const o=_wi();if(!R.v2){o.wg.ord=o.wg.ord.slice(0,2);}return o;};}
 {const _h=home;home=function(){_h();const mk=$("mk");if(!mk)return;const ck=document.createElement("label");ck.className="ck";ck.id="nql";ck.style.cssText="font-size:13px;margin:4px 0;display:block";
   ck.innerHTML='<input type="checkbox" id="nq"> 🎲 Just the game (no questions, no aura)';const ql=document.querySelector(".qfline")||mk;ql.before(ck);
-  const vis=()=>{ck.style.display=BOARD.includes(selMode)?"":"none";const wo=$("wopt");if(wo)wo.style.display=selMode==="wall2"?"":"none";};vis();document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",vis));};}
+  const vis=()=>{ck.style.display=BOARD.includes(selMode)?"":"none";const wo=$("wopt");if(wo){wo.style.display=selMode==="wall2"||selMode==="wall"?"":"none";const wn=$("wn");if(wn)wn.parentNode.style.display=selMode==="wall2"?"":"none";}};vis();document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",vis));};}
 {const _l=lobby;lobby=function(){_l();if(!R)return;const p=app.querySelector(".box p");if(p&&R.v2)p.innerHTML=p.innerHTML.replace("Wall Go","Wall Go 2");if(p&&R.nq)p.innerHTML+=" · 🎲 just the game";};}
 /* no-questions rooms: the answer gate opens by itself */
 {const _qb=qBox;qBox=function(el,q,onPick,dis){if(R&&R.nq&&R.start){el.innerHTML="";if(!dis)setTimeout(()=>{const r=revOn;revOn=false;onPick(q.a);revOn=r;},250);return;}_qb(el,q,onPick,dis);};}
@@ -1224,6 +1224,22 @@ let WP=null;
   if(WP!==null&&opts.some(([n])=>n===WP)){const b=document.createElement("button");b.className="btn p";b.textContent="✓ Build here";b.onclick=()=>{const n=WP;WP=null;wWall(base,n);};ww.prepend(b);
     const c=document.createElement("button");c.className="btn";c.textContent="✕";c.onclick=()=>{WP=null;wRender();};ww.appendChild(c);}};}
 {const _ww=wWall;wWall=function(a,b){WP=null;_ww(a,b);};}
+
+/* ===== batch 15: smarter Wall Go bots (Medium/Hard plan moves + walls) ===== */
+function wVor(g){const N=WN,walls=new Set(arr(g.w)),dist={},ids=Object.keys(g.pc||{});ids.forEach(id=>{const d=new Array(N*N).fill(1e9),q=[];arr(g.pc[id]).forEach(p=>{d[p]=0;q.push(p);});
+  for(let i=0;i<q.length;i++){const c=q[i];wNb(c).forEach(([n])=>{if(!walls.has(wk(c,n))&&d[n]>d[c]+1){d[n]=d[c]+1;q.push(n);}});}dist[id]=d;});
+  const sc={};ids.forEach(id=>sc[id]=0);for(let c=0;c<N*N;c++){let best=1e9,who=null,tie=false;ids.forEach(id=>{const v=dist[id][c];if(v<best){best=v;who=id;tie=false;}else if(v===best)tie=true;});if(who&&!tie&&best<1e9)sc[who]++;}return sc;}
+function wEval(g,id){const v=wVor(g),s=wScore(g).sc,o=Object.keys(v).filter(x=>x!==id);return (v[id]+2*(s[id]||0))-Math.max(0,...o.map(x=>v[x]+2*(s[x]||0)));}
+function wPlan(g,id){const mine=arr(g.pc[id]),walls=new Set(arr(g.w));let best=null;
+  mine.forEach(pc0=>{[...wReach(g,pc0)].forEach(to=>{const pc=Object.assign({},g.pc);pc[id]=mine.map(p=>p===pc0?to:p);
+    wNb(to).filter(([n])=>!walls.has(wk(to,n))).forEach(([n])=>{const ng=Object.assign({},g,{pc,w:arr(g.w).concat([wk(to,n)])}),v=wEval(ng,id)+Math.random()*.3;if(!best||v>best.v)best={v,pc0,to,n};});});});return best;}
+let WB={};
+{const _bt=botTick;botTick=function(){const g=R&&R.wg;if(!g||R.mode!=="wall"||g.end||R.host!==me||!isBot(g.turn)||(g.ph!=="move"&&g.ph!=="wall"))return _bt();
+  const id=g.turn,acc=(R.p[id]||{}).bot||.7;if(acc<.6)return _bt();
+  const key=g.n+g.ph;if(WB.key!==key){WB={key,t:Date.now()+rnd(1500,3500),plan:WB.plan&&WB.plan.n0===g.n?WB.plan:null};return;}if(Date.now()<WB.t)return;WB.t=Infinity;
+  if(g.ph==="move"){const smart=acc>.8||Math.random()<.6,p=smart?wPlan(g,id):null;if(!p)return _bt();p.n0=g.n;WB.plan=p;const pc=Object.assign({},g.pc);pc[id]=arr(g.pc[id]).map(x=>x===p.pc0?p.to:x);api("wg","PUT",Object.assign({},g,{pc,ph:"wall",mv:p.to}));return;}
+  let p=WB.plan;const walls=new Set(arr(g.w)),base=g.mv;if(!p||p.n0!==g.n||p.to!==base||walls.has(wk(base,p.n))){p=null;let bv=-1e9;wNb(base).filter(([n])=>!walls.has(wk(base,n))).forEach(([n])=>{const v=wEval(Object.assign({},g,{w:arr(g.w).concat([wk(base,n)])}),id);if(v>bv){bv=v;p={n};}});}
+  if(!p)return _bt();const w=arr(g.w).concat([wk(base,p.n)]),ng=Object.assign({},g,{w,turn:wNext(g,id),ph:"q",n:g.n+1,mv:-1,t:g.t+1});if(wScore(ng).over||ng.t>=wMax(g))ng.end=true;WB.plan=null;api("wg","PUT",ng);};}
 
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
