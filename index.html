@@ -1308,5 +1308,9 @@ function lbPaint(){const bx=$("lbbox");if(!bx)return;if(!LB){bx.innerHTML='<span
   $("gback").onclick=()=>show(false);};}
 {const s=document.createElement("style");s.textContent="@keyframes popin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}.popin{animation:popin .22s ease-out}";document.head.appendChild(s);}
 
+/* ===== batch 18 (2026-12-12): tab bar  ⚔️ Arena | 📺 Study Stream (stream.html = sign-in-free copy of the claude.ai Study Stream, built by build_stream.py) ===== */
+{const s=document.createElement("style");s.textContent="#arTabs{display:flex;gap:6px;margin:6px 0 10px}#arTabs a{padding:7px 14px;border-radius:10px;text-decoration:none;font-weight:700;border:1px solid rgba(127,127,127,.35);color:inherit;opacity:.75}#arTabs a.on{opacity:1;background:rgba(127,127,127,.15)}";document.head.appendChild(s);
+ const n=document.createElement("nav");n.id="arTabs";n.innerHTML='<a href="./" class="on" aria-current="page">⚔️ Arena</a><a href="stream.html">📺 Study Stream</a>';const sub=document.querySelector(".sub");if(sub)sub.after(n);}
+
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
