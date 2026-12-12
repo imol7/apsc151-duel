@@ -1288,5 +1288,25 @@ const WTYPE=(g,id,i)=>i<(g.tk||2)/2?"r":"h";
   Object.entries(g.pc||{}).forEach(([id,ps])=>arr(ps).forEach((c,i)=>{if(WTYPE(g,id,i)!=="r")return;const d=document.querySelector(`#wb [data-c="${c}"]`);if(d)d.textContent=SQ[Math.max(0,arr(g.ord).indexOf(id))];}));
   const t=document.querySelector("#app .top b");if(t&&g.turn===me&&g.ph==="place"){const n=arr((g.pc||{})[me]).length;t.textContent+=n<(g.tk||2)/2?" (■ square: moves up to 2, no diagonals)":" (● round: moves 1 in any direction, diagonals too)";}};}
 
+/* ===== batch 17: 🏆 wins leaderboard on the home screen ===== */
+let LB=null,LBt=0;
+async function lbLoad(){if(LB&&Date.now()-LBt<30000)return LB;let all={};try{all=await fb("prof",undefined)||{};}catch(e){return LB=null;}
+  const out=Object.keys(all).map(k=>{const d=all[k]||{},H=arr(d.hist),w=H.filter(x=>x&&x.res>0).length,l=H.filter(x=>x&&x.res<0).length;return{k,name:d.name||k,w,l,aura:+d.aura||0};}).filter(r=>r.w+r.l>0);
+  out.sort((a,b)=>b.w-a.w||a.l-b.l||b.aura-a.aura);LBt=Date.now();return LB=out;}
+function lbPaint(){const bx=$("lbbox");if(!bx)return;if(!LB){bx.innerHTML='<span class="dim">🏆 Couldn\'t load the leaderboard.</span>';return;}
+  const p=prof(),me=p?p.h:null,medal=["🥇","🥈","🥉"];
+  bx.innerHTML=`<h3>🏆 Wins leaderboard</h3>`+(LB.length?LB.slice(0,10).map((r,i)=>`<div class="pl"${r.k===me?' style="font-weight:800"':''}><span>${medal[i]||(i+1)+"."} ${esc(r.name)}${r.k===me?" (you)":""}</span><span>${r.w}W ${r.l}L · ⚡${r.aura.toLocaleString()}</span></div>`).join("")+`<p class="dim" style="font-size:12px">Counts each player's last 60 games. Save a name on your profile to be listed.</p>`:`<p class="dim">No games yet. Win a duel to take #1!</p>`);}
+{const _h=home;home=function(){_h();const pb=$("pbox");if(pb){const b=document.createElement("div");b.className="box";b.id="lbbox";b.innerHTML='<span class="dim">🏆 Loading leaderboard…</span>';pb.after(b);lbLoad().then(lbPaint);}};}
+/* pop-in game menu: click a game -> only that game's menu, with a back button to the lobby */
+{const _h2=home;home=function(){_h2();const st=document.querySelector(".box.setup"),md=document.querySelector(".modes"),sec=document.querySelector("h3.sec"),jn=$("rc")&&$("rc").closest(".box");if(!st||!md)return;
+  const lobby=[sec,md,jn,$("lbbox"),$("rec")].filter(Boolean);
+  const bar=document.createElement("div");bar.className="row";bar.style.cssText="justify-content:space-between;align-items:center;margin-bottom:8px";
+  bar.innerHTML='<button class="btn" id="gback">← Back to lobby</button><b id="gname"></b>';st.prepend(bar);
+  const show=g=>{lobby.forEach(e=>e.style.display=g?"none":"");st.style.display=g?"":"none";if(g){const m=MODEINFO.find(x=>x[0]===selMode);$("gname").textContent=m?m[1]+" "+m[2]:"";st.classList.add("popin");window.scrollTo(0,0);}};
+  show(false);
+  md.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>show(true)));
+  $("gback").onclick=()=>show(false);};}
+{const s=document.createElement("style");s.textContent="@keyframes popin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}.popin{animation:popin .22s ease-out}";document.head.appendChild(s);}
+
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
