@@ -210,7 +210,7 @@ function result(){const g=game,o=opp(),d=g.d;let h=`<div class="box"><h3>You: ${
 }
   if($("au"))$("au").textContent=aura().toLocaleString();
   $("hm").onclick=home;
-  $("rm").onclick=rematch;const _old=async()=>{const nc=duMake(DU_N.indexOf(d.n),DU_W.indexOf(d.w),d.noqz),nr=nc+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,2).padEnd(2,"x");
+  $("rm").onclick=rematch;const _old=async()=>{const nc=duMake(DU_N.indexOf(d.n),Math.max(0,DU_W.indexOf(d.w)),d.noqz),nr=nc+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,2).padEnd(2,"x");
     const ps={};players().forEach(p=>ps[p.id]={name:p.name,i:0,right:0,tenths:0});
     await fetch(DB+"/duel/"+nr+".json",{method:"PUT",body:JSON.stringify({code:nc,host:me,created:Date.now(),p:ps})});await api("next","PUT",nr);};
   $("rv").onclick=()=>{const L=$("rvl");L.innerHTML="";g.ids.forEach((id,i)=>{const q=Q[id],k=g.picks[i],e=document.createElement("div");e.className="expl";
@@ -227,9 +227,9 @@ function endBox(res,o,w,extra){return `<div class="box" style="text-align:center
   <p>${extra||""}${res?(res>0?"+":"−")+w.toLocaleString()+" arena aura":"no aura moves"} · you now have <b>⚡ ${aura().toLocaleString()}</b></p>
   <div class="row" style="justify-content:center"><button class="btn p" id="rm">🔁 Rematch</button><button class="btn" id="hm">🏠 Home</button></div></div>`;}
 function endWire(){$("hm").onclick=home;$("rm").onclick=rematch;}
-async function rematch(){const d=duParse(R.code),nc=duMake(DU_N.indexOf(d.n),DU_W.indexOf(d.w),d.noqz),nr=nc+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,2).padEnd(2,"x");
+async function rematch(){const d=duParse(R.code),nc=duMake(DU_N.indexOf(d.n),Math.max(0,DU_W.indexOf(d.w)),d.noqz),nr=nc+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,2).padEnd(2,"x");
   const ps={};players().forEach(p=>ps[p.id]={name:p.name,i:0,right:0,tenths:0});
-  await fetch(DB+"/duel/"+nr+".json",{method:"PUT",body:JSON.stringify({code:nc,host:me,mode:R.mode||"duel",tl:R.tl||0,sl:R.sl||60,f:R.f||null,wn:R.wn||7,wpl:!!R.wpl,v2:!!R.v2,nq:!!R.nq,created:Date.now(),p:ps})});await api("next","PUT",nr);}
+  await fetch(DB+"/duel/"+nr+".json",{method:"PUT",body:JSON.stringify({code:nc,host:me,mode:R.mode||"duel",tl:R.tl||0,sl:R.sl||60,laps:R.laps||10,wa:R.wa||null,f:R.f||null,wn:R.wn||7,wpl:!!R.wpl,v2:!!R.v2,nq:!!R.nq,created:Date.now(),p:ps})});await api("next","PUT",nr);}
 /* ---------- ❌⭕ Tic-Tac-Toe ---------- */
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const tIds=()=>duQs(Object.assign({},duParse(R.code),{n:80}));
@@ -261,7 +261,7 @@ function tAns(k){const t=R.t;if(!t||t.turn!==me||t.pick<0||tAnsFor===t.ps)return
 const ITEMS=[["🍌","Banana: knocks your opponent back and spins them out"],["🍄","Mushroom: your next right answer counts double"],["🛡️","Shield: blocks the next banana"]];
 function kartStart(){const d=duParse(R.code),mp=(R.p&&R.p[me])||{},o=opp();
   K={ids:duQs(Object.assign({},d,{n:200})),pos:mp.pos||0,i:mp.ki||0,streak:0,item:null,dbl:0,shield:0,lock:0,seen:(o&&o.ban)||0,ban:mp.ban||0,qs:0,busy:0};
-  app.innerHTML=`<div class="box"><div id="trk"></div><div class="top"><span id="kst"></span><span id="tm"></span></div><div class="bar"><i id="tb" style="background:#3fb6ff"></i></div>
+  app.innerHTML=`<div class="box kgrid"><div id="trk"></div><div class="top"><span id="kst"></span><span id="tm"></span></div><div class="bar"><i id="tb" style="background:#3fb6ff"></i></div>
    <div id="kit" style="margin:6px 0"></div><div id="kq"></div><div id="kfb"></div></div>`;
   kartTrack();kartQ();}
 function kartTrack(){const o=opp(),me_=(R.p&&R.p[me])||{},lane=(n,p,c)=>`<div style="margin:6px 0"><div class="dim" style="font-size:13px">${esc(n)} · ${Math.round(p)}%</div><div style="position:relative;height:36px;overflow:visible;background:repeating-linear-gradient(90deg,#10131a 0 18px,#141824 18px 36px);border-radius:8px;border-right:6px solid #fff"><span style="position:absolute;left:calc(${Math.min(p,100)}% - ${Math.min(p,100)*.3}px);top:0;font-size:28px;line-height:34px;display:inline-block;transform:scaleX(-1);transition:left .4s;filter:hue-rotate(${c}deg)">🏎️</span></div></div>`;
@@ -273,14 +273,14 @@ function kartQ(){clearInterval(kTick);if(!K||ended)return;const q=Q[K.ids[K.i%K.
 function kartAns(k){if(!K||K.busy||ended||Date.now()<K.lock)return;K.busy=1;clearInterval(kTick);const q=Q[K.ids[K.i%K.ids.length]],ok=k===q.a,t=(Date.now()-K.qs)/1000;
   [...$("kq").querySelectorAll(".vote")].forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add("right");else if(j===k)b.classList.add("wrong");});
   const fb=$("kfb");fb.className="expl";
-  if(ok){let g=8+Math.round(6*Math.max(0,1-t/15));if(K.dbl){g*=2;K.dbl=0;}K.pos=Math.min(100,K.pos+g);K.streak++;if(K.streak%3===0&&K.item===null)K.item=Math.floor(Math.random()*3);fb.textContent="✅ +"+g+"% boost! "+(q.e||"");}
+  if(ok){let g=Math.max(1,Math.round((8+Math.round(6*Math.max(0,1-t/15)))*KF()));if(K.dbl){g*=2;K.dbl=0;}K.pos=Math.min(100,K.pos+g);K.streak++;if(K.streak%3===0&&K.item===null)K.item=Math.floor(Math.random()*3);fb.textContent="✅ +"+g+"% boost! "+(q.e||"");}
   else{K.streak=0;K.lock=Date.now()+2500;fb.textContent="💫 Spin out! "+(k<0?"Out of time. ":"")+"It was "+LET[q.a]+". "+(q.e||"");}
   K.i++;const up={pos:K.pos,ki:K.i};if(K.pos>=100){up.fin=true;up.finAt={".sv":"timestamp"};}api("p/"+me,"PATCH",up);kartTrack();
   setTimeout(()=>{if(!ended&&K&&K.pos<100)kartQ();},ok?1400:2600);}
 function kartItem(){if(K.item===null)return;const it=K.item;K.item=null;
   if(it===0){K.ban++;api("p/"+me,"PATCH",{ban:K.ban});toast("🍌 Banana thrown!");}else if(it===1){K.dbl=1;toast("🍄 Next right answer counts double");}else{K.shield=1;toast("🛡️ Shield up");}kartTrack();}
 function kartUpd(){const o=opp();if(!K)return;
-  if(o&&(o.ban||0)>K.seen){K.seen=o.ban;if(K.shield){K.shield=0;toast("🛡️ Shield blocked a banana!");}else{K.pos=Math.max(0,K.pos-6);K.lock=Date.now()+1500;K.streak=0;toast("🍌 Hit by a banana! −6%");api("p/"+me,"PATCH",{pos:K.pos});}}
+  if(o&&(o.ban||0)>K.seen){K.seen=o.ban;if(K.shield){K.shield=0;toast("🛡️ Shield blocked a banana!");}else{K.pos=Math.max(0,K.pos-Math.max(1,Math.round(6*KF())));K.lock=Date.now()+1500;K.streak=0;toast("🍌 Hit by a banana! −6%");api("p/"+me,"PATCH",{pos:K.pos});}}
   const fins=players().filter(p=>p.fin&&p.finAt).sort((a,b)=>a.finAt-b.finAt);
   if(fins.length&&!ended){ended=true;clearInterval(kTick);const res=fins[0].id===me?1:-1,w=duParse(R.code).w;record(room,o?o.name:"?",res,w,"🏎️ race "+Math.round(K.pos)+"% vs "+Math.round((o&&o.pos)||0)+"%");
     const box=document.createElement("div");box.innerHTML=endBox(res,o?o.name:"?",w,"");app.prepend(box.firstChild);$("kq").innerHTML="";$("kit").innerHTML="";endWire();}
@@ -317,7 +317,7 @@ function kartTrack(){const lane=(n,p,c)=>`<div style="margin:6px 0"><div class="
   const s=$("kst");if(s)s.textContent=`Streak ${K.streak} 🔥${K.dbl?" · 🍄 ready":""}${K.shield?" · 🛡️ on":""}`;
   const it=$("kit");if(it&&!ended){it.innerHTML="";if(K.item!==null){const b=document.createElement("button");b.className="btn p";b.textContent="Use "+ITEMS[K.item][0];b.onclick=kartItem;it.appendChild(b);const s2=document.createElement("span");s2.className="dim";s2.style.marginLeft="8px";s2.textContent=ITEMS[K.item][1];it.appendChild(s2);}else it.innerHTML='<span class="dim" style="font-size:13px">3 right in a row = item box 🎁 (🍌 hits everyone)</span>';}}
 function kartUpd(){if(!K)return;if(typeof K.seen!=="object"){const m={};others().forEach(o=>m[o.id]=o.ban||0);K.seen=m;}
-  others().forEach(o=>{const b=o.ban||0;if(K.seen[o.id]===undefined)K.seen[o.id]=b;if(b>K.seen[o.id]){K.seen[o.id]=b;if(K.shield){K.shield=0;toast("🛡️ Shield blocked "+o.name+"'s banana!");}else{K.pos=Math.max(0,K.pos-6);K.lock=Date.now()+1500;K.streak=0;toast("🍌 "+o.name+" hit you! −6%");api("p/"+me,"PATCH",{pos:K.pos});}}});
+  others().forEach(o=>{const b=o.ban||0;if(K.seen[o.id]===undefined)K.seen[o.id]=b;if(b>K.seen[o.id]){K.seen[o.id]=b;if(K.shield){K.shield=0;toast("🛡️ Shield blocked "+o.name+"'s banana!");}else{K.pos=Math.max(0,K.pos-Math.max(1,Math.round(6*KF())));K.lock=Date.now()+1500;K.streak=0;toast("🍌 "+o.name+" hit you! −6%");api("p/"+me,"PATCH",{pos:K.pos});}}});
   const ps=players(),fins=ps.filter(p=>p.fin&&p.finAt).sort((a,b)=>a.finAt-b.finAt);
   if(fins.length&&!ended){ended=true;clearInterval(kTick);
     const rk=ps.map(p=>({id:p.id,name:p.name,pos:p.id===me?K.pos:(p.pos||0),fa:p.finAt||Infinity})).sort((a,b)=>a.fa-b.fa||b.pos-a.pos);
@@ -482,7 +482,7 @@ function home(){ended=false;K=null;S=null;clearInterval(kTick);clearInterval(tTi
   document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{selMode=b.dataset.m;upd();});upd();
   const nmOk=()=>{if(!myName&&$("nm"))myName=$("nm").value.trim().slice(0,16);if(!myName){toast("Type a name first");if($("nm"))$("nm").focus();return false;}localStorage.setItem("arena-name",myName);return true;};
   $("mk").onclick=async()=>{if(!nmOk())return;const code=duMake(+$("n").value,+$("w").value,false);room=code+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,2).padEnd(2,"x");
-    try{await api("","PUT",{code,host:me,mode:selMode,tl:+$("tl").value,sl:+$("sl").value,f:qfRoom(),wn:wOpt().wn,wpl:wOpt().wpl,...roomExtra(),created:Date.now(),p:{[me]:{name:myName,i:0,right:0,tenths:0}}});}catch(e){toast("Couldn't create the room");return;}enter();};
+    try{await api("","PUT",{code,host:me,mode:selMode,tl:+$("tl").value,sl:+$("sl").value,f:qfRoom(),laps:kLaps(),wa:wAmt(),wn:wOpt().wn,wpl:wOpt().wpl,...roomExtra(),created:Date.now(),p:{[me]:{name:myName,i:0,right:0,tenths:0}}});}catch(e){toast("Couldn't create the room");return;}enter();};
   $("jn").onclick=()=>{if(!nmOk())return;const c=$("rc").value.trim().toLowerCase();if(!/^[a-z0-9]{3,8}$/.test(c)){toast("Room codes look like 417kx");return;}join(c);};
   $("rc").onkeydown=e=>{if(e.key==="Enter")$("jn").click();};
   if(H.length){const bx=$("rec");bx.className="box";bx.innerHTML=`<h3>🏟️ Recent games</h3>`+H.slice(0,8).map(x=>`<div class="pl"><span>${x.res>0?"🏆":x.res<0?"💀":"🤝"} vs ${esc(x.opp)} · ${esc(x.lbl||((x.me||0)+"/"+(x.n||0)))}</span><span style="color:${x.res>0?"var(--ok)":x.res<0?"var(--bad)":"var(--dim)"}">${x.res>0?"+":x.res<0?"−":"±"}${(x.res?x.w:0).toLocaleString()}</span></div>`).join("");}}
@@ -517,7 +517,7 @@ function kartTrack(){const t=$("trk");if(!t||!K)return;const ps=players();
     <g id="kg"></g></svg>
     <div id="kleg" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0"></div>`;KV.len=$("kp").getTotalLength();KV.prev={};}
   const g=$("kg"),L=KV.len,n=ps.length;g.innerHTML="";
-  ps.forEach((p,i)=>{const pos=p.id===me?K.pos:(p.pos||0),d=Math.min(pos,99.6)/100*L,a=$("kp").getPointAtLength(d),b=$("kp").getPointAtLength((d+2)%L),ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI,
+  ps.forEach((p,i)=>{const pos=p.id===me?K.pos:(p.pos||0),d=KLAP(pos)*L,a=$("kp").getPointAtLength(d),b=$("kp").getPointAtLength((d+2)%L),ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI,
       off=(i-(n-1)/2)*Math.min(10,30/Math.max(1,n-1||1)),nx=-Math.sin(ang*Math.PI/180)*off,ny=Math.cos(ang*Math.PI/180)*off,c=KCOL[i%KCOL.length],
       boost=(KV.prev[p.id]!==undefined&&pos>KV.prev[p.id]),spin=p.id===me&&Date.now()<K.lock,isMe=p.id===me;
     KV.prev[p.id]=pos;
@@ -529,7 +529,7 @@ function kartTrack(){const t=$("trk");if(!t||!K)return;const ps=players();
     const lb=document.createElementNS("http://www.w3.org/2000/svg","text");lb.setAttribute("x",(a.x+nx).toFixed(1));lb.setAttribute("y",(a.y+ny-12).toFixed(1));lb.setAttribute("text-anchor","middle");lb.setAttribute("font-size","9");lb.setAttribute("font-weight","700");lb.setAttribute("fill","#fff");lb.setAttribute("stroke","#000");lb.setAttribute("stroke-width","2.5");lb.setAttribute("paint-order","stroke");lb.setAttribute("font-family","system-ui");lb.textContent=isMe?"YOU":String(p.name).slice(0,10);g.appendChild(lb);});
   const lg=$("kleg");if(lg){const rk=ps.map((p,i)=>({p,i,pos:p.id===me?K.pos:(p.pos||0)})).sort((x,y)=>y.pos-x.pos);
     lg.innerHTML=rk.map((r,j)=>`<span style="background:#10131a;border-left:4px solid ${KCOL[r.i%KCOL.length]};padding:3px 8px;border-radius:8px;font-size:13px">${["🥇","🥈","🥉"][j]||j+1+"."} ${esc(r.p.id===me?"You":r.p.name)} · ${Math.round(r.pos)}%</span>`).join("");}
-  const s=$("kst");if(s)s.textContent=`🔥 Streak ${K.streak}${K.dbl?" · 🍄 ready":""}${K.shield?" · 🛡️ on":""}${Date.now()<K.lock?" · 💫 spun out!":""}`;
+  const s=$("kst");if(s)s.textContent=`🏁 Lap ${Math.min(KL(),Math.floor(K.pos/100*KL())+1)}/${KL()} · 🔥 Streak ${K.streak}${K.dbl?" · 🍄 ready":""}${K.shield?" · 🛡️ on":""}${Date.now()<K.lock?" · 💫 spun out!":""}`;
   const it=$("kit");if(it&&!ended){it.innerHTML="";if(K.item!==null){const b=document.createElement("button");b.className="btn p itembtn";b.innerHTML=`<span style="font-size:26px">${ITEMS[K.item][0]}</span> Use item`;b.onclick=kartItem;it.appendChild(b);const s2=document.createElement("span");s2.className="dim";s2.style.marginLeft="8px";s2.style.fontSize="13px";s2.textContent=ITEMS[K.item][1];it.appendChild(s2);}
     else it.innerHTML=`<span class="dim" style="font-size:13px">🎁 Item box in ${3-K.streak%3} right answer${3-K.streak%3>1?"s":""}</span>`;}}
 /* pop-ups for boosts, items, hits */
@@ -542,7 +542,7 @@ function podium(rk){const top=rk.slice(0,3),ord=[1,0,2].filter(i=>top[i]),h=[120
   return `<div style="display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:10px 0 4px">${ord.map(i=>`<div style="text-align:center;width:90px"><div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(top[i].id===me?"You":top[i].name)}</div><div style="font-size:24px">🏎️</div>
    <div style="height:${h[i]}px;border-radius:8px 8px 0 0;background:linear-gradient(${["#ffd84d,#c99a00","#d9dde6,#8f96a6","#e39a5c,#9a5a2a"][i]});display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-size:22px;font-weight:900;color:#0009">${i+1}</div></div>`).join("")}</div>`;}
 function kartUpd(){if(!K)return;if(typeof K.seen!=="object"){const m={};others().forEach(o=>m[o.id]=o.ban||0);K.seen=m;}
-  others().forEach(o=>{const b=o.ban||0;if(K.seen[o.id]===undefined)K.seen[o.id]=b;if(b>K.seen[o.id]){K.seen[o.id]=b;if(K.shield){K.shield=0;toast("🛡️ Shield blocked "+o.name+"'s banana!");popFx("🛡️ Blocked!");}else{K.pos=Math.max(0,K.pos-6);K.lock=Date.now()+1500;K.streak=0;toast("🍌 "+o.name+" hit you! −6%");api("p/"+me,"PATCH",{pos:K.pos});}}});
+  others().forEach(o=>{const b=o.ban||0;if(K.seen[o.id]===undefined)K.seen[o.id]=b;if(b>K.seen[o.id]){K.seen[o.id]=b;if(K.shield){K.shield=0;toast("🛡️ Shield blocked "+o.name+"'s banana!");popFx("🛡️ Blocked!");}else{K.pos=Math.max(0,K.pos-Math.max(1,Math.round(6*KF())));K.lock=Date.now()+1500;K.streak=0;toast("🍌 "+o.name+" hit you! −6%");api("p/"+me,"PATCH",{pos:K.pos});}}});
   const ps=players(),fins=ps.filter(p=>p.fin&&p.finAt).sort((a,b)=>a.finAt-b.finAt);
   if(fins.length&&!ended){ended=true;clearInterval(kTick);
     const rk=ps.map(p=>({id:p.id,name:p.name,pos:p.id===me?K.pos:(p.pos||0),fa:p.finAt||Infinity})).sort((a,b)=>a.fa-b.fa||b.pos-a.pos);
@@ -566,7 +566,7 @@ function botTick(){if(!R||!R.start||R.host!==me||!R.p)return;const m=R.mode||"du
     if(m==="duel"){if(b.done||now<st.t)return;st.ids=st.ids||duQs(d);const i=b.i||0,q=Q[st.ids[i]],dt=rnd(4,14),ok=bPick(q,acc)===q.a;
       const right=(b.right||0)+(ok?1:0),tenths=(b.tenths||0)+Math.round(dt*10),ni=i+1,up={i:ni,right,tenths};if(ni>=st.ids.length){up.done=true;up.rc=duEnc(d.v,right,tenths);}
       api("p/"+id,"PATCH",up);st.t=now+dt*1000;}
-    else if(m==="kart"){if(ended||b.fin||now<st.t)return;const ok=Math.random()<acc;let pos=b.pos||0;if(ok)pos=Math.min(100,pos+8+Math.round(rnd(0,6)));
+    else if(m==="kart"){if(ended||b.fin||now<st.t)return;const ok=Math.random()<acc;let pos=b.pos||0;if(ok)pos=Math.min(100,pos+Math.max(1,Math.round((8+Math.round(rnd(0,6)))*KF())));
       const up={pos};if(pos>=100){up.fin=true;up.finAt=SV;}api("p/"+id,"PATCH",up);st.t=now+rnd(3500,9000)+(ok?0:2500);}
     else if(m==="elim"){const g=R.g;if(!g||g.end||!arr(g.alive).includes(id))return;if(st.r!==g.r){st.r=g.r;st.t=now+rnd(3000,11000);return;}
       if(now<st.t||b.r===g.r)return;const q=Q[eIds()[g.r]];api("p/"+id,"PATCH",{r:g.r,k:bPick(q,acc)});st.t=now+999999;}
@@ -605,7 +605,7 @@ setInterval(botTick,400);
   $("pbot").onclick=async()=>{if(!myName&&$("nm"))myName=$("nm").value.trim().slice(0,16);if(!myName){myName="Player";}localStorage.setItem("arena-name",myName);
     const code=duMake(+$("n").value,0,false);room=code+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,2).padEnd(2,"x");
     const bid="bot1"+Math.random().toString(36).replace(/[^a-z]/g,"").slice(0,3);BT={};
-    try{await api("","PUT",{code,host:me,mode:selMode,tl:+$("tl").value,sl:+$("sl").value,f:qfRoom(),wn:wOpt().wn,wpl:wOpt().wpl,...roomExtra(),created:Date.now(),p:{[me]:{name:myName,i:0,right:0,tenths:0},[bid]:botEntry(+$("blv").value,1)}});}catch(e){toast("Couldn't create the room");return;}
+    try{await api("","PUT",{code,host:me,mode:selMode,tl:+$("tl").value,sl:+$("sl").value,f:qfRoom(),laps:kLaps(),wa:wAmt(),wn:wOpt().wn,wpl:wOpt().wpl,...roomExtra(),created:Date.now(),p:{[me]:{name:myName,i:0,right:0,tenths:0},[bid]:botEntry(+$("blv").value,1)}});}catch(e){toast("Couldn't create the room");return;}
     autoStart=true;enter();};};}
 
 /* ===== batch 6: ⚙️ question picker, 📊 mastery tracking, 🗺️ Study Map ===== */
@@ -1331,6 +1331,35 @@ async function paint(){const box=document.getElementById("auraL");box.innerHTML=
 el.querySelector(".ab").onclick=()=>{el.classList.toggle("open");if(el.classList.contains("open"))paint();};
 upd();setInterval(upd,2000);addEventListener("storage",upd);
 })();
+
+/* ===== batch 20 (2026-12-13): Quiz Kart laps (default 10, adjustable) + track left / questions right ===== */
+const kLaps=()=>{const e=$("laps");return e?Math.max(1,+e.value||10):10;};
+const KL=()=>Math.max(1,(R&&+R.laps)||10);
+const KLAP=pos=>pos>=100?.996:(pos/100*KL())%1;   /* fraction of the loop for the car */
+const KF=()=>10/KL();                              /* boost scale: 10 laps = old race length, fewer = shorter, more = longer */
+{const s=document.createElement("style");s.textContent="@media(min-width:900px){body.kartw .wrap{max-width:1280px}.kgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px 22px;align-items:start}.kgrid>#trk{grid-column:1;grid-row:1/span 7;position:sticky;top:10px}.kgrid>:not(#trk){grid-column:2}}";document.head.appendChild(s);}
+{const _ks=kartStart;kartStart=function(){document.body.classList.add("kartw");_ks();};}
+{const _h=home;home=function(){document.body.classList.remove("kartw");_h();
+  const sl=$("sll");if(!sl||$("lapl"))return;const l=document.createElement("label");l.id="lapl";l.innerHTML='🏁 Laps <select id="laps">'+[3,5,10,15,20,30].map(x=>`<option value="${x}"${x===10?" selected":""}>${x}</option>`).join("")+'</select>';sl.after(l);
+  const vis=()=>{l.style.display=selMode==="kart"?"":"none";};vis();document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",vis));};}
+
+/* ===== batch 21 (2026-12-13): typed aura wager (min 10, max your aura) + leaderboard toggle Normal / Duel ===== */
+const WMIN=10;
+function wAmt(){const e=$("wamt");const mx=Math.max(WMIN,aura());let v=e?Math.floor(+e.value):NaN;if(!(v>=WMIN))v=100;if(v>mx)v=mx;if(e)e.value=v;return v;}
+/* the typed wager rides on the room (wa) and overrides the code's preset */
+{const _dp=duParse;duParse=function(c){const d=_dp(c);if(d&&R&&R.code===d.code&&+R.wa>0)d.w=+R.wa;return d;};}
+{const _h=home;home=function(){_h();const sel=$("w");if(!sel||$("wamt"))return;const lab=sel.closest("label");
+  const l=document.createElement("label");l.innerHTML=`Wager <input id="wamt" type="number" min="${WMIN}" max="${Math.max(WMIN,aura())}" step="10" value="${Math.min(100,Math.max(WMIN,aura()))}" style="width:96px"> aura <span class="dim" style="font-size:12px">(${WMIN}–${Math.max(WMIN,aura()).toLocaleString()})</span>`;
+  lab.after(l);lab.style.display="none";const e=$("wamt");e.addEventListener("change",wAmt);e.addEventListener("blur",wAmt);};}
+/* leaderboard: Normal (all other games) | Duel (classic 1v1 Duel) */
+let LBM=localStorage.getItem("arena-lbm")||"normal",LBraw=null;
+async function lbLoad(){if(LBraw&&Date.now()-LBt<30000)return LB;let all={};try{all=await fb("prof",undefined)||{};}catch(e){return LB=null;}LBraw=all;LBt=Date.now();return LB=lbCalc();}
+function lbCalc(){const duel=LBM==="duel";const out=Object.keys(LBraw||{}).map(k=>{const d=LBraw[k]||{},H=arr(d.hist).filter(x=>x&&(duel?x.n!==undefined:x.n===undefined)),w=H.filter(x=>x.res>0).length,l=H.filter(x=>x.res<0).length;return{k,name:d.name||k,w,l,aura:+d.aura||0};}).filter(r=>r.w+r.l>0);out.sort((a,b)=>b.w-a.w||a.l-b.l||b.aura-a.aura);return out;}
+function lbPaint(){const bx=$("lbbox");if(!bx)return;if(!LB){bx.innerHTML='<span class="dim">🏆 Couldn\'t load the leaderboard.</span>';return;}
+  const p=prof(),me=p?p.h:null,medal=["🥇","🥈","🥉"],duel=LBM==="duel";
+  bx.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🏆 Wins leaderboard</h3><span><button class="btn sm" id="lbN" style="${duel?"opacity:.55":"background:#8f7cff;color:#fff"}">Normal</button> <button class="btn sm" id="lbD" style="${duel?"background:#8f7cff;color:#fff":"opacity:.55"}">⚔️ Duel</button></span></div>`+
+   (LB.length?LB.slice(0,8).map((r,i)=>`<div class="pl"${r.k===me?' style="font-weight:800"':''}><span>${medal[i]||(i+1)+"."} ${esc(r.name)}${r.k===me?" (you)":""}</span><span>${r.w}W ${r.l}L · ⚡${r.aura.toLocaleString()}</span></div>`).join(""):`<p class="dim">No ${duel?"Duel":"Normal"} games yet.</p>`)+`<p class="dim" style="font-size:12px;margin:6px 0 0">${duel?"Classic 1v1 Duel only":"All other games (kart, tic-tac-toe, Wall Go…)"} · last 60 games per player</p>`;
+  const set=m=>{LBM=m;localStorage.setItem("arena-lbm",m);LB=lbCalc();lbPaint();};$("lbN").onclick=()=>set("normal");$("lbD").onclick=()=>set("duel");}
 
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
