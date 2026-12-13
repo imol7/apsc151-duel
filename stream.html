@@ -254,10 +254,6 @@ body.quizmode header .meta,body.quizmode .lecsel{display:none}
     <button class="tab" data-v="stream">2 · Stream 📺</button>
     <button class="tab" data-v="rants">3 · Bowsalt rants 📢</button>
     <button class="tab" data-v="calc">4 · Calc speedrun 🧮</button>
-    <button class="tab" data-v="sort">5 · Drills 🔢</button>
-    <button class="tab" data-v="cards">6 · Cards 🃏</button>
-    <button class="tab" data-v="heat">7 · Heatmap 🌡️</button>
-    <button class="tab" data-v="duel">8 · Duel ⚔️</button>
     <button class="tab" data-v="sheet" id="sheetTab">📎 Cheat sheet</button>
   </nav>
   <label class="lecsel">Topic <select id="lec"></select></label>
@@ -270,10 +266,6 @@ body.quizmode header .meta,body.quizmode .lecsel{display:none}
     <button class="mode" data-go="stream"><span class="num">MODE 2</span><span class="mi">📺</span><b>Stream mode</b><span>Sit back and watch. Chat runs by itself, and every third message is a real course fact that also shows up big on screen.</span></button>
     <button class="mode" data-go="rants"><span class="num">MODE 3</span><span class="mi">📢</span><b>Bowsalt rants</b><span>Bowsalt goes off about every lecture. Each rant is secretly a full lecture summary. Just watch.</span></button>
     <button class="mode" data-go="calc"><span class="num">MODE 4</span><span class="mi">🧮</span><b>Calc speedrun</b><span>30 course calculations with new numbers every run. Beat the clock; miss one and you get the worked steps.</span></button>
-    <button class="mode" data-go="sort"><span class="num">MODE 5</span><span class="mi">🔢</span><b>Drills</b><span>Sequence sort: tap Bowen's, Mohs, the eons and 29 more into the right order. Rapid fire: quick name-to-properties rounds on rocks, minerals and volcanoes.</span></button>
-    <button class="mode" data-go="cards"><span class="num">MODE 6</span><span class="mi">🃏</span><b>Card collection</b><span>Every fact you see (or pull from a pack) unlocks a card, but you only KEEP it by answering a past-exam question on it. Miss and it cracks 💔. Rarity = how often that topic shows up on past finals, so legendary cards are the ones most likely to be on your midterm. Collect all 239.</span></button>
-    <button class="mode" data-go="heat"><span class="num">MODE 7</span><span class="mi">🌡️</span><b>Heatmap</b><span>Your accuracy by lecture, by calculation vs concept, by scale or series, and by exam year. Green is strong, red is weak. Tap a square to drill just those questions.</span></button>
-    <button class="mode" data-go="duel"><span class="num">MODE 8</span><span class="mi">⚔️</span><b>1v1 Duel</b><span>Challenge a friend: same questions, a 3-digit code, aura on the line. Most right wins, fastest time breaks ties. Tracks your record against every friend.</span></button>
   </div>
   <div class="stats" id="homeStats" style="margin-top:14px"></div>
   <div class="stats" style="margin-top:8px;align-items:center"><button class="btn" id="qzSet" type="button"></button><span class="dim" id="qzSetN" style="font:13px var(--body)"></span></div>
@@ -5262,4 +5254,24 @@ function txt(){var n=Date.now();if(FINAL_DATE){var t=new Date(FINAL_DATE)-n;if(t
 if(n<P0)return"\u23f3 "+FINAL_NAME+" date TBA \u00b7 exam period starts in "+f(P0-n);if(n<P1)return"\u23f3 "+FINAL_NAME+" date TBA \u00b7 exam period ends in "+f(P1-n);return"";}
 function tick(){var s=txt();var a=document.querySelectorAll(".fcd");for(var i=0;i<a.length;i++){if(a[i].textContent!==s)a[i].textContent=s;a[i].style.display=s?"":"none";}}
 tick();setInterval(tick,1000);})();</script>
+<script>/* ===== batch 19 (2026-12-13): top-right aura badge (Stream aura + Duel aura) + small Duel aura leaderboard. Standalone: also inlined into stream.html by build_stream.py ===== */
+(function(){if(window.__auraBadge)return;window.__auraBadge=1;
+const DB="https://apsc151game-isaac-default-rtdb.firebaseio.com/prof.json",LSK="apsc151-pastexams-v1";
+const css=document.createElement("style");css.textContent="#auraB{position:fixed;top:6px;right:8px;z-index:60;font:600 12px system-ui,sans-serif;color:#e8eaf0;text-align:right}#auraB .ab{display:inline-flex;gap:8px;align-items:center;background:#181b24ee;border:1px solid #3a4052;border-radius:999px;padding:4px 10px;cursor:pointer;box-shadow:0 2px 8px #0006}#auraB .ab:hover{border-color:#8f7cff}#auraB .lb{display:none;margin-top:4px;background:#181b24f5;border:1px solid #3a4052;border-radius:10px;padding:6px 10px;min-width:150px;text-align:left;font-size:11px;box-shadow:0 4px 12px #0007}#auraB.open .lb{display:block}#auraB .lb div{display:flex;justify-content:space-between;gap:10px;padding:1px 0}#auraB .lb b{color:#ffd84d}#auraB .lb h4{margin:0 0 3px;font-size:11px;color:#9aa3b8}";document.head.appendChild(css);
+const el=document.createElement("div");el.id="auraB";el.innerHTML='<div class="ab" title="Click for the Duel aura leaderboard"><span id="auraS">📺 —</span><span id="auraD">⚔️ —</span><span>🏆</span></div><div class="lb" id="auraL"></div>';document.body.appendChild(el);
+const num=x=>Number(x).toLocaleString(),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function me(){try{const p=JSON.parse(localStorage.getItem("arena-prof")||"null");return p&&p.h||null;}catch(e){return null;}}
+function upd(){let s=null;try{const o=JSON.parse(localStorage.getItem(LSK)||"null");if(o&&typeof o.aura==="number")s=o.aura;}catch(e){}
+  const a=localStorage.getItem("arena-aura");const d=a==null?(me()?1000:null):+a;
+  document.getElementById("auraS").textContent="📺 "+(s==null?"0":num(s));document.getElementById("auraS").title="Study Stream aura";
+  document.getElementById("auraD").textContent="⚔️ "+(d==null?"1,000":num(d));document.getElementById("auraD").title="Duel (Arena) aura";}
+let LB=null,LBt=0;
+async function paint(){const box=document.getElementById("auraL");box.innerHTML='<h4>⚔️ Duel aura · top 5</h4>…';
+  if(!LB||Date.now()-LBt>60000){try{const r=await fetch(DB);const all=await r.json()||{};LB=Object.keys(all).map(k=>({k,name:all[k].name||k,aura:+all[k].aura||0})).sort((a,b)=>b.aura-a.aura);LBt=Date.now();}catch(e){box.innerHTML='<h4>⚔️ Duel aura</h4>Couldn\'t load.';return;}}
+  const m=me(),medal=["🥇","🥈","🥉"];
+  box.innerHTML='<h4>⚔️ Duel aura · top 5</h4>'+(LB.length?LB.slice(0,5).map((r,i)=>`<div${r.k===m?' style="font-weight:800"':''}><span>${medal[i]||(i+1)+"."} ${esc(r.name)}</span><b>${num(r.aura)}</b></div>`).join(""):"No players yet")+(m&&LB.findIndex(r=>r.k===m)>=5?`<div style="border-top:1px solid #3a4052;margin-top:2px"><span>#${LB.findIndex(r=>r.k===m)+1} you</span><b>${num(LB.find(r=>r.k===m).aura)}</b></div>`:"");}
+el.querySelector(".ab").onclick=()=>{el.classList.toggle("open");if(el.classList.contains("open"))paint();};
+upd();setInterval(upd,2000);addEventListener("storage",upd);
+})();
+</script>
 </body></html>

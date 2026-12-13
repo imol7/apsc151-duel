@@ -1312,5 +1312,25 @@ function lbPaint(){const bx=$("lbbox");if(!bx)return;if(!LB){bx.innerHTML='<span
 {const s=document.createElement("style");s.textContent="#arTabs{display:flex;gap:6px;margin:6px 0 10px}#arTabs a{padding:7px 14px;border-radius:10px;text-decoration:none;font-weight:700;border:1px solid rgba(127,127,127,.35);color:inherit;opacity:.75}#arTabs a.on{opacity:1;background:rgba(127,127,127,.15)}";document.head.appendChild(s);
  const n=document.createElement("nav");n.id="arTabs";n.innerHTML='<a href="./" class="on" aria-current="page">⚔️ Arena</a><a href="stream.html">📺 Study Stream</a>';const sub=document.querySelector(".sub");if(sub)sub.after(n);}
 
+/* ===== batch 19 (2026-12-13): top-right aura badge (Stream aura + Duel aura) + small Duel aura leaderboard. Standalone: also inlined into stream.html by build_stream.py ===== */
+(function(){if(window.__auraBadge)return;window.__auraBadge=1;
+const DB="https://apsc151game-isaac-default-rtdb.firebaseio.com/prof.json",LSK="apsc151-pastexams-v1";
+const css=document.createElement("style");css.textContent="#auraB{position:fixed;top:6px;right:8px;z-index:60;font:600 12px system-ui,sans-serif;color:#e8eaf0;text-align:right}#auraB .ab{display:inline-flex;gap:8px;align-items:center;background:#181b24ee;border:1px solid #3a4052;border-radius:999px;padding:4px 10px;cursor:pointer;box-shadow:0 2px 8px #0006}#auraB .ab:hover{border-color:#8f7cff}#auraB .lb{display:none;margin-top:4px;background:#181b24f5;border:1px solid #3a4052;border-radius:10px;padding:6px 10px;min-width:150px;text-align:left;font-size:11px;box-shadow:0 4px 12px #0007}#auraB.open .lb{display:block}#auraB .lb div{display:flex;justify-content:space-between;gap:10px;padding:1px 0}#auraB .lb b{color:#ffd84d}#auraB .lb h4{margin:0 0 3px;font-size:11px;color:#9aa3b8}";document.head.appendChild(css);
+const el=document.createElement("div");el.id="auraB";el.innerHTML='<div class="ab" title="Click for the Duel aura leaderboard"><span id="auraS">📺 —</span><span id="auraD">⚔️ —</span><span>🏆</span></div><div class="lb" id="auraL"></div>';document.body.appendChild(el);
+const num=x=>Number(x).toLocaleString(),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function me(){try{const p=JSON.parse(localStorage.getItem("arena-prof")||"null");return p&&p.h||null;}catch(e){return null;}}
+function upd(){let s=null;try{const o=JSON.parse(localStorage.getItem(LSK)||"null");if(o&&typeof o.aura==="number")s=o.aura;}catch(e){}
+  const a=localStorage.getItem("arena-aura");const d=a==null?(me()?1000:null):+a;
+  document.getElementById("auraS").textContent="📺 "+(s==null?"0":num(s));document.getElementById("auraS").title="Study Stream aura";
+  document.getElementById("auraD").textContent="⚔️ "+(d==null?"1,000":num(d));document.getElementById("auraD").title="Duel (Arena) aura";}
+let LB=null,LBt=0;
+async function paint(){const box=document.getElementById("auraL");box.innerHTML='<h4>⚔️ Duel aura · top 5</h4>…';
+  if(!LB||Date.now()-LBt>60000){try{const r=await fetch(DB);const all=await r.json()||{};LB=Object.keys(all).map(k=>({k,name:all[k].name||k,aura:+all[k].aura||0})).sort((a,b)=>b.aura-a.aura);LBt=Date.now();}catch(e){box.innerHTML='<h4>⚔️ Duel aura</h4>Couldn\'t load.';return;}}
+  const m=me(),medal=["🥇","🥈","🥉"];
+  box.innerHTML='<h4>⚔️ Duel aura · top 5</h4>'+(LB.length?LB.slice(0,5).map((r,i)=>`<div${r.k===m?' style="font-weight:800"':''}><span>${medal[i]||(i+1)+"."} ${esc(r.name)}</span><b>${num(r.aura)}</b></div>`).join(""):"No players yet")+(m&&LB.findIndex(r=>r.k===m)>=5?`<div style="border-top:1px solid #3a4052;margin-top:2px"><span>#${LB.findIndex(r=>r.k===m)+1} you</span><b>${num(LB.find(r=>r.k===m).aura)}</b></div>`:"");}
+el.querySelector(".ab").onclick=()=>{el.classList.toggle("open");if(el.classList.contains("open"))paint();};
+upd();setInterval(upd,2000);addEventListener("storage",upd);
+})();
+
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
