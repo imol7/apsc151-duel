@@ -2625,6 +2625,14 @@ function mkCalc(host,opts){opts=opts||{};let deg=true,ans=0;
     else if(wrap.parentNode)wrap.remove();}catch(e){}};
   render();})();
 <\/script>
+<style>.hcmini{display:none}@media (max-width:700px){.hudbar{transition:top .22s ease}body.hc .hudbar{top:calc(-1px*var(--hh,400));pointer-events:none}.hcmini{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:6;height:22px;line-height:22px;padding:0 12px;background:var(--bg);border-bottom:1px solid var(--line);font:600 12px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}body.hc .hcmini{display:block}}</style><div class="hcmini" id="hcmini">tap for stats</div>
+<script>(function(){var mq=window.matchMedia("(max-width:700px)"),last=0,b=document.body,mini=document.getElementById("hcmini");
+function txt(){var s=document.getElementById("score");return s?s.textContent.replace(/\s+/g," ").trim():""}
+var hb=document.querySelector(".hudbar");function set(v){if(v===b.classList.contains("hc"))return;if(v){if(hb.getBoundingClientRect().top>4)return;b.style.setProperty("--hh",hb.offsetHeight+12);mini.textContent=txt()+"  ▾"}b.classList.toggle("hc",v)}
+function onS(){var y=window.pageYOffset||document.documentElement.scrollTop||0;if(!mq.matches){set(false);last=y;return}
+var d=y-last;if(y<40)set(false);else if(d>6)set(true);else if(d<-6)set(false);if(Math.abs(d)>6||y<40)last=y}
+window.addEventListener("scroll",onS,{passive:true});mini.addEventListener("click",function(){set(false)});
+mq.addEventListener&&mq.addEventListener("change",function(){set(false)})})();<\/script>
 </body></html><style>
 /* Bowsalt fireballs (2026-11-02): once per unanswered question Bowsalt lobs a fireball at the worst wrong option; visual only. Colours = base lava palette hue-rotated by the active skin's --hr, so they match the boss. */
 .bfb{position:fixed;z-index:22;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 38% 38%,#fffbe0 0 12%,#ffd23a 28%,#ff7a1a 55%,#e0452b 74%,rgba(224,69,43,0) 76%);box-shadow:0 0 14px 4px rgba(255,122,26,.75);filter:hue-rotate(var(--fhr,0deg)) saturate(1.3)}
