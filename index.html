@@ -1361,5 +1361,165 @@ function lbPaint(){const bx=$("lbbox");if(!bx)return;if(!LB){bx.innerHTML='<span
    (LB.length?LB.slice(0,8).map((r,i)=>`<div class="pl"${r.k===me?' style="font-weight:800"':''}><span>${medal[i]||(i+1)+"."} ${esc(r.name)}${r.k===me?" (you)":""}</span><span>${r.w}W ${r.l}L · ⚡${r.aura.toLocaleString()}</span></div>`).join(""):`<p class="dim">No ${duel?"Duel":"Normal"} games yet.</p>`)+`<p class="dim" style="font-size:12px;margin:6px 0 0">${duel?"Classic 1v1 Duel only":"All other games (kart, tic-tac-toe, Wall Go…)"} · last 60 games per player</p>`;
   const set=m=>{LBM=m;localStorage.setItem("arena-lbm",m);LB=lbCalc();lbPaint();};$("lbN").onclick=()=>set("normal");$("lbD").onclick=()=>set("duel");}
 
+/* ===== batch 22 (2026-12-13): 🎲♟️ Dice Chess ===== */
+Object.assign(MODES,{chess:"♟️ Dice Chess"});Object.assign(MAXP,{chess:2});
+MODEINFO.push(["chess","♟️","Dice Chess","Right = a dice spin picks which piece you must move. Wrong = turn skipped. Capture the King to win.","2","#e8c170"]);
+BOARD.push("chess");
+const CH={START:"rnbqkbnrpppppppp"+".".repeat(32)+"PPPPPPPPRNBQKBNR",VAL:{p:1,n:3,b:3,r:5,q:9,k:0},GL:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"},
+  NM:{k:"King",q:"Queen",r:"Rook",b:"Bishop",n:"Knight",p:"Pawn"},TY:["p","n","b","r","q","k"],MAXT:200};
+const chCol=c=>c==="."||!c?null:c===c.toUpperCase()?"w":"b";
+const chOpp=c=>c==="w"?"b":"w";
+const chPc=(c,col)=>col==="w"?c.toUpperCase():c;
+const chG=t=>CH.GL[t]+"︎";
+function chAtt(b,sq,by){const r=sq>>3,f=sq&7,at=(rr,ff)=>rr>=0&&rr<8&&ff>=0&&ff<8?b[rr*8+ff]:null,P=x=>chPc(x,by);
+  const pr=by==="w"?r+1:r-1;if(at(pr,f-1)===P("p")||at(pr,f+1)===P("p"))return true;
+  for(const[a,c]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])if(at(r+a,f+c)===P("n"))return true;
+  for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)if((a||c)&&at(r+a,f+c)===P("k"))return true;
+  for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const diag=a&&c;let rr=r+a,ff=f+c;
+    while(rr>=0&&rr<8&&ff>=0&&ff<8){const x=b[rr*8+ff];if(x!=="."){if(x===P("q")||x===P(diag?"b":"r"))return true;break;}rr+=a;ff+=c;}}
+  return false;}
+const chKing=(b,col)=>b.indexOf(chPc("k",col));
+const chCheck=(b,col)=>{const k=chKing(b,col);return k>=0&&chAtt(b,k,chOpp(col));};
+function chPseudo(p,col){const b=p.b,out=[],add=(f,t,x)=>out.push(Object.assign({f,t},x||{}));
+  for(let s=0;s<64;s++){const c=b[s];if(chCol(c)!==col)continue;const t=c.toLowerCase(),r=s>>3,f=s&7;
+    const go=(rr,ff)=>{if(rr<0||rr>7||ff<0||ff>7)return 0;const d=rr*8+ff,x=b[d];if(x==="."){add(s,d);return 1;}if(chCol(x)!==col)add(s,d);return 0;};
+    if(t==="p"){const dir=col==="w"?-1:1,home=col==="w"?6:1,one=s+dir*8;
+      if(one>=0&&one<64&&b[one]==="."){add(s,one);if(r===home&&b[one+dir*8]===".")add(s,one+dir*8,{dbl:1});}
+      for(const dc of[-1,1]){const ff=f+dc,rr=r+dir;if(ff<0||ff>7||rr<0||rr>7)continue;const d=rr*8+ff;
+        if(b[d]!=="."&&chCol(b[d])!==col)add(s,d);else if(d===p.ep)add(s,d,{ep:1});}}
+    else if(t==="n"){for(const[a,c2]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])go(r+a,f+c2);}
+    else if(t==="k"){for(let a=-1;a<=1;a++)for(let c2=-1;c2<=1;c2++)if(a||c2)go(r+a,f+c2);
+      const cr=p.cr||"",o=chOpp(col),K=col==="w"?60:4;
+      if(s===K&&!chAtt(b,K,o)){
+        if(cr.includes(chPc("k",col))&&b[K+1]==="."&&b[K+2]==="."&&b[K+3]===chPc("r",col)&&!chAtt(b,K+1,o)&&!chAtt(b,K+2,o))add(s,K+2,{cs:1});
+        if(cr.includes(chPc("q",col))&&b[K-1]==="."&&b[K-2]==="."&&b[K-3]==="."&&b[K-4]===chPc("r",col)&&!chAtt(b,K-1,o)&&!chAtt(b,K-2,o))add(s,K-2,{cs:1});}}
+    else{const dirs=t==="r"?[[1,0],[-1,0],[0,1],[0,-1]]:t==="b"?[[1,1],[1,-1],[-1,1],[-1,-1]]:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+      for(const[a,c2]of dirs){let rr=r+a,ff=f+c2;while(go(rr,ff)){rr+=a;ff+=c2;}}}}
+  return out;}
+function chApply(p,m){const b=p.b.split(""),pc=b[m.f],t=pc.toLowerCase(),col=chCol(pc),cap=m.ep?b[m.t+(col==="w"?8:-8)]:b[m.t];
+  b[m.t]=pc;b[m.f]=".";if(m.ep)b[m.t+(col==="w"?8:-8)]=".";
+  if(m.cs){if(m.t>m.f){b[m.t-1]=b[m.t+1];b[m.t+1]=".";}else{b[m.t+1]=b[m.t-2];b[m.t-2]=".";}}
+  let promo=false;if(t==="p"&&(m.t<8||m.t>=56)){b[m.t]=chPc("q",col);promo=true;}
+  let cr=p.cr||"";const lose={60:"KQ",63:"K",56:"Q",4:"kq",7:"k",0:"q"};[m.f,m.t].forEach(s=>{if(lose[s])for(const ch of lose[s])cr=cr.replace(ch,"");});
+  return{b:b.join(""),cr:cr||"-",ep:m.dbl?(m.f+m.t)/2:-1,hm:t==="p"||cap!=="."?0:(p.hm||0)+1,cap:cap&&cap!=="."?cap:null,promo};}
+/* Isaac's rule: check is only a threat. Any piece may move anywhere it can (even into danger); you win by CAPTURING the king. */
+function chLegal(p,col){return chPseudo(p,col);}
+const chColor=(st,id)=>arr(st.ord)[0]===id?"w":"b";
+const chIdOf=(st,col)=>arr(st.ord)[col==="w"?0:1];
+const chMat=(b,col)=>[...b].reduce((a,c)=>a+(chCol(c)===col?CH.VAL[c.toLowerCase()]:0),0);
+function chInsuff(b){const rest=[...b].filter(c=>c!=="."&&c.toLowerCase()!=="k");return!rest.length||(rest.length===1&&"nb".includes(rest[0].toLowerCase()));}
+function chNm(id){return id===me?"You":esc((R.p[id]||{}).name||"?");}
+function chSq(s){return"abcdefgh"[s&7]+(8-(s>>3));}
+/* answer: right = spin the dice, wrong = turn skipped */
+function chAns(st,id,qid,ok){const col=chColor(st,id);
+  if(!ok){const nn=st.n+1;return api("ch","PUT",Object.assign({},st,{ph:"q",n:nn,turn:nxt(st,id),die:null,dt:null,end:nn>=CH.MAXT,why:nn>=CH.MAXT?"cap":null,last:{pid:id,qid,ok:false,txt:"answered wrong ❌, turn skipped"+(chCheck(st.b,col)?" (still in check! 😬)":"")}}));}
+  const ms=chLegal(st,col);
+  if(!ms.length){const nn=st.n+1;return api("ch","PUT",Object.assign({},st,{ph:"q",n:nn,turn:nxt(st,id),end:nn>=CH.MAXT,why:nn>=CH.MAXT?"cap":null,last:{pid:id,qid,ok:true,txt:"answered right but has no moves, turn skipped"}}));}
+  const types=CH.TY.filter(t=>ms.some(m=>st.b[m.f].toLowerCase()===t)),die=types[Math.floor(Math.random()*types.length)];
+  api("ch","PUT",Object.assign({},st,{ph:"move",die,dt:types.join(""),sp:Date.now(),last:{pid:id,qid,ok:true,txt:"answered right ✅ and spun the dice 🎲"}}));}
+function chMove(st,id,m){const col=chColor(st,id),pc=st.b[m.f],np=chApply(st,m),o=chOpp(col),nn=st.n+1,ns=Object.assign({},st,{b:np.b,cr:np.cr,ep:np.ep,hm:np.hm,ph:"q",n:nn,turn:nxt(st,id),die:null,dt:null,lm:[m.f,m.t],mc:(st.mc||0)+1});
+  let txt="moved "+CH.NM[pc.toLowerCase()]+" "+chSq(m.f)+"→"+chSq(m.t)+(m.cs?" (castled 🏰)":"")+(np.cap?", took a "+CH.NM[np.cap.toLowerCase()]+" 💥":"")+(np.promo?", promoted to Queen 👑":"");
+  if(np.cap&&np.cap.toLowerCase()==="k"){ns.end=true;ns.win=id;ns.why="kcap";txt+=" and captured the King!";}
+  else{if(chCheck(np.b,o))txt+=" — the King is under attack! ⚠️";
+    if(nn>=CH.MAXT){ns.end=true;ns.why="cap";}}
+  if(ns.end&&ns.why==="cap"){const a=chMat(np.b,"w"),bb=chMat(np.b,"b");ns.win=a>bb?chIdOf(st,"w"):bb>a?chIdOf(st,"b"):null;}
+  ns.last={pid:id,qid:st.last?st.last.qid:0,ok:true,txt};api("ch","PUT",ns);}
+{const _cA=chAns;chAns=function(st,id,qid,ok){if(ok)return _cA(st,id,qid,ok);const nn=st.n+1;if(nn<CH.MAXT)return _cA(st,id,qid,ok);
+  const a=chMat(st.b,"w"),bb=chMat(st.b,"b");api("ch","PUT",Object.assign({},st,{ph:"q",n:nn,end:true,why:"cap",win:a>bb?chIdOf(st,"w"):bb>a?chIdOf(st,"b"):null,last:{pid:id,qid,ok:false,txt:"answered wrong ❌"}}));};}
+/* ---------- dice spin ---------- */
+const CHSPIN=2300;let CHS={k:null,sel:-1},chRaf=0;
+function chFrames(dieIdx){const out=[];let t=0,i=0;while(t<CHSPIN-260){out.push(t);t+=45+i*i*0.9;i++;}const N=out.length;return out.map((tt,j)=>({t:tt,g:((dieIdx-(N-1-j))%6+6)%6}));}
+function chSpinUI(st,el){const k=st.sp,idx=CH.TY.indexOf(st.die),fr=chFrames(idx),col=chColor(st,st.turn);let last=-1;
+  cancelAnimationFrame(chRaf);
+  const step=()=>{const e=Date.now()-k;const die=$("chdie");if(!die)return;let j=0;while(j+1<fr.length&&fr[j+1].t<=e)j++;
+    if(j!==last){last=j;const g=CH.TY[fr[j].g];die.innerHTML=`<span class="chg ${col}">${chG(g)}</span>`;die.style.transform=`rotate(${(j%2?-1:1)*(12+Math.max(0,20-j))}deg) scale(${1+.04*(j%2)})`;
+      document.querySelectorAll("#chstrip [data-t]").forEach(x=>x.classList.toggle("hl",x.dataset.t===g));if(j<fr.length-1)tone(700+(j%3)*140,.03,"square",.025);}
+    if(e<CHSPIN)chRaf=requestAnimationFrame(step);else{die.style.transform="none";die.classList.add("land");tone(880,.1,"sine",.08);setTimeout(()=>tone(1320,.18,"sine",.07),90);setTimeout(()=>{if(R&&R.ch===st)chRender();},450);}};
+  chRaf=requestAnimationFrame(step);}
+/* ---------- render ---------- */
+function chEnd(st){if(ended)return;ended=true;const sc={};arr(st.ord).forEach(id=>sc[id]=st.win?(id===st.win?1:0):.5);
+  const why={kcap:"King captured 👑",cap:"Turn limit ("+CH.MAXT+" turns): more material wins"}[st.why]||"";
+  const d=settle(id=>sc[id]||0,"♟️ "+(st.win?(st.win===me?"won":"lost"):"draw"));
+  const ps=players().map(p=>({id:p.id,name:p.name,txt:(chColor(st,p.id)==="w"?"⚪ ":"⚫ ")+(st.win?(p.id===st.win?"Winner":"Lost"):"Draw")+" · "+chMat(st.b,chColor(st,p.id))+" pts"})).sort((a,b)=>(b.id===st.win)-(a.id===st.win));
+  const title=!st.win?"🤝 Draw":st.win===me?"🏆 You win!":"💀 "+esc((R.p[st.win]||{}).name||"?")+" wins";
+  app.innerHTML=rankBox(ps,d,title);const bx=app.querySelector(".box");if(bx){const w=document.createElement("div");w.innerHTML=`<p style="text-align:center;margin:6px 0"><b>${why}</b></p><div style="max-width:300px;margin:8px auto">${chBoardHTML(st,chColor(st,me),new Set(),new Set(),-1)}</div>`;bx.querySelector(".big").after(w);}
+  endWire();}
+function chBoardHTML(st,view,mov,dst,sel){const b=st.b,lm=arr(st.lm),chk=["w","b"].map(c=>chCheck(b,c)?chKing(b,c):-1);let h='<div class="chb">';
+  for(let i=0;i<64;i++){const s=view==="w"?i:63-i,r=s>>3,f=s&7,c=b[s],cl=["chs",(r+f)%2?"dk":"lt"];
+    if(lm.includes(s))cl.push("lm");if(chk.includes(s))cl.push("chk");if(s===sel)cl.push("sel");if(mov.has(s)&&sel!==s)cl.push("can");if(dst.has(s))cl.push(c==="."?"dst":"dstc");
+    const lab=(view==="w"?f===0:f===7)?`<i class="rk">${8-r}</i>`:"",lab2=(view==="w"?r===7:r===0)?`<i class="fl">${"abcdefgh"[f]}</i>`:"";
+    h+=`<div class="${cl.join(" ")}" data-s="${s}">${lab}${lab2}${c!=="."?`<span class="chg ${chCol(c)}">${chG(c.toLowerCase())}</span>`:""}</div>`;}
+  return h+"</div>";}
+function chCaps(b,col){const have={};[...b].forEach(c=>{if(chCol(c)===col)have[c.toLowerCase()]=(have[c.toLowerCase()]||0)+1;});const full={p:8,n:2,b:2,r:2,q:1};let s="";
+  for(const t of["q","r","b","n","p"]){const k=Math.max(0,full[t]-(have[t]||0));s+=`<span class="chg ${col}">${chG(t)}</span>`.repeat(k);}return s;}
+function chRender(){clearInterval(tTick);const st=R.ch;if(!st)return;if(st.end)return chEnd(st);
+  const my=st.turn===me,mc=chColor(st,me),view=arr(st.ord).includes(me)?mc:"w",tc=chColor(st,st.turn),opp=arr(st.ord).find(x=>x!==me);
+  const spinning=st.ph==="move"&&st.sp&&Date.now()-st.sp<CHSPIN;
+  let mov=new Set(),dst=new Set(),ms=[];
+  if(st.ph==="move"&&!spinning){ms=chLegal(st,tc).filter(m=>st.b[m.f].toLowerCase()===st.die);if(my){ms.forEach(m=>mov.add(m.f));if(CHS.k!==st.n+":"+st.sp)CHS={k:st.n+":"+st.sp,sel:mov.size===1?[...mov][0]:-1};
+    if(CHS.sel>=0)ms.filter(m=>m.f===CHS.sel).forEach(m=>dst.add(m.t));}}
+  const inChk=chCheck(st.b,tc),who=my?"":esc((R.p[st.turn]||{}).name||"");
+  const msg=st.ph==="q"?(my?"Answer right to spin the dice 🎲":who+" is answering…"):spinning?(my?"🎲 Spinning…":"🎲 "+who+" is spinning…"):(my?"🎲 Move your "+CH.NM[st.die]+(CHS.sel<0?": tap one":": tap a square"):who+" must move a "+CH.NM[st.die]+"…");
+  const strip=st.ph==="move"?`<div id="chstrip" class="chstrip">${CH.TY.map(t=>`<span data-t="${t}" class="${(st.dt||"").includes(t)?"":"off"}${!spinning&&t===st.die?" hl":""}"><span class="chg ${tc}">${chG(t)}</span></span>`).join("")}</div>`:"";
+  const dieBox=st.ph==="move"?`<div class="chdiew"><div id="chdie" class="chdie${spinning?"":" land"}"><span class="chg ${tc}">${chG(st.die)}</span></div><div class="dim" style="font-size:12px">${spinning?"rolling…":CH.NM[st.die]+" must move"}</div></div>`:"";
+  const row=(id,col)=>`<div class="chp${st.turn===id?" on":""}"><span>${col==="w"?"⚪":"⚫"} ${id?chNm(id):"?"}</span><span class="chcap">${chCaps(st.b,chOpp(col))}</span></div>`;
+  app.innerHTML=`<div class="box"><div class="top"><span><b>${msg}</b></span><span id="tm"></span></div>
+   ${inChk?`<div class="chwarn">⚠️ ${my?"Your":chNm(st.turn)+"'s"} King is under attack! It's taken only if the attacker spins that piece.</div>`:""}
+   <p class="dim" style="margin:4px 0;font-size:12px">Turn ${st.n+1}/${CH.MAXT} · moves ${st.mc||0}</p>
+   ${row(opp,chOpp(view))}
+   <div class="chwrap">${chBoardHTML(st,view,mov,dst,CHS.sel)}${dieBox}</div>
+   ${row(me,view)}${strip}<div id="cq"></div>${lastLine(st)}</div>`;
+  if(spinning)chSpinUI(st);
+  if(my&&st.ph==="move"&&!spinning)app.querySelectorAll(".chb .chs").forEach(d=>d.onclick=()=>{const s=+d.dataset.s,g=R.ch;if(!g||g.turn!==me||g.ph!=="move")return;
+    if(mov.has(s)){CHS.sel=CHS.sel===s&&mov.size>1?-1:s;return chRender();}
+    if(CHS.sel>=0&&dst.has(s)){const m=ms.find(x=>x.f===CHS.sel&&x.t===s);if(m){CHS.sel=-1;chMove(g,me,m);}}});
+  if(st.ph==="q")turnQ(st,"cq",(qid,ok)=>chAns(R.ch,me,qid,ok));}
+/* routing, start, turn banner */
+{const _o=onState;onState=function(){if(!R||R.mode!=="chess")return _o();
+  if(R.next&&R.next!==room&&ended){toast("Rematch!");room=R.next;ended=false;clearInterval(tTick);enter();return;}
+  requestAnimationFrame(()=>{if(!R)return;if(R.start&&R.ch)chRender();else lobby();turnCls();});};}
+{const _s=startMode;startMode=function(){if(R.mode!=="chess")return _s();const ord=ordOf().slice(0,2);
+  api("","PATCH",{ch:{ord,turn:ord[0],n:0,mc:0,ph:"q",b:CH.START,cr:"KQkq",ep:-1,hm:0},start:Date.now()});};}
+{const _t=turnCls;turnCls=function(){if(R&&R.start&&R.mode==="chess"){const st=R.ch,on=!!(st&&!st.end&&!ended);document.body.classList.toggle("myturn",on&&st.turn===me);document.body.classList.toggle("oppturn",on&&st.turn!==me);return;}_t();};}
+/* bot: answers with its accuracy, then (after the spin) takes the best-looking move of the rolled piece */
+function chBotPick(st,col,ms){const o=chOpp(col);let best=null,bs=-1e9;
+  for(const m of ms){const np=chApply(st,m),pc=st.b[m.f].toLowerCase();let s=(np.cap?CH.VAL[np.cap.toLowerCase()]*10+(np.cap.toLowerCase()==="k"?1000:0):0)+(np.promo?80:0);
+    const mt=np.promo?"q":pc;if(chAtt(np.b,m.t,o)&&mt!=="k")s-=CH.VAL[mt]*9*(chAtt(np.b,m.t,col)?.5:1);
+    if(chAtt(st.b,m.f,o)&&!chAtt(np.b,m.t,o))s+=CH.VAL[pc]*6;
+    if(chCheck(np.b,o))s+=4;
+    s+=Math.random()*3;if(s>bs){bs=s;best=m;}}
+  return best;}
+let CHBT={};setInterval(()=>{if(!R||!R.start||R.host!==me||R.mode!=="chess")return;const st=R.ch;if(!st||st.end||!isBot(st.turn))return;
+  const key=st.n+st.ph;if(CHBT.k!==key){CHBT={k:key,t:Date.now()+(st.ph==="move"?CHSPIN+rnd(900,2200):rnd(2500,6000))};return;}if(Date.now()<CHBT.t)return;CHBT.t=Infinity;
+  const id=st.turn,col=chColor(st,id);
+  if(st.ph==="q"){const acc=(R.p[id]||{}).bot||.7,qid=bIds()[st.n%400],ok=bPick(Q[qid],acc)===Q[qid].a;return chAns(st,id,qid,ok);}
+  const ms=chLegal(st,col).filter(m=>st.b[m.f].toLowerCase()===st.die);if(ms.length)chMove(st,id,chBotPick(st,col,ms));},400);
+{const s=document.createElement("style");s.textContent=`
+.chwrap{position:relative;max-width:420px;margin:6px auto}
+.chb{display:grid;grid-template-columns:repeat(8,1fr);border-radius:10px;overflow:hidden;box-shadow:0 10px 24px -8px #000c,0 0 0 3px #5b4630;user-select:none;-webkit-user-select:none}
+.chs{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;cursor:default;touch-action:manipulation}
+.chs.lt{background:#ecd9b5}.chs.dk{background:#b0855a}
+.chs.lm{box-shadow:inset 0 0 0 100px #f5e14a55}.chs.chk{background:radial-gradient(circle,#ff3b3b 10%,#ff3b3b88 45%,transparent 75%)!important}
+.chs.sel{box-shadow:inset 0 0 0 100px #49c06a88}
+.chs.can{cursor:pointer;animation:chp 1s ease-in-out infinite}@keyframes chp{50%{box-shadow:inset 0 0 0 4px #ffd84d}}
+.chs.dst,.chs.dstc{cursor:pointer}.chs.dst::after{content:"";width:28%;height:28%;border-radius:50%;background:#1f6b3acc}.chs.dstc{box-shadow:inset 0 0 0 4px #1f6b3acc}
+.chs .rk,.chs .fl{position:absolute;font-style:normal;font-size:9px;font-weight:700;color:#0008}.chs .rk{left:2px;top:1px}.chs .fl{right:3px;bottom:0}
+.chg{font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols 2","Apple Symbols",serif;line-height:1;font-size:min(8.6vw,42px)}
+.chg.w{color:#fff;text-shadow:0 0 1px #000,0 0 1px #000,0 1px 2px #000a}.chg.b{color:#1b1b1f;text-shadow:0 0 1px #fff8,0 1px 1px #fff4}
+.chcap .chg,.chstrip .chg{font-size:18px}.chcap{display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:60%}
+.chp{display:flex;justify-content:space-between;align-items:center;max-width:420px;margin:4px auto;padding:4px 8px;border-radius:8px;border:1px solid var(--line)}.chp.on{border-color:#ffd84d;background:#ffd84d14}
+.chdiew{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;background:#0b0d14d9;padding:12px 16px;border-radius:16px;border:1px solid #ffd84d66;transition:opacity .4s}
+.chdie{width:84px;height:84px;border-radius:18px;background:linear-gradient(145deg,#fff8e6,#d9c49a);box-shadow:inset 0 -6px 0 #b39a6b,0 8px 18px #000a;display:flex;align-items:center;justify-content:center}
+.chdie .chg{font-size:58px}.chdie.land{animation:chland .45s cubic-bezier(.2,1.6,.4,1)}@keyframes chland{0%{transform:scale(1.35)}100%{transform:none}}
+.chdie.land~div{color:#ffd84d;font-weight:700}
+.chwrap:has(.chdie.land:not(:only-child)) .chdiew{}
+.chstrip{display:flex;justify-content:center;gap:6px;margin:6px 0}.chstrip>span{padding:4px 7px;border-radius:8px;background:#ecd9b5;border:2px solid transparent;transition:transform .08s}
+.chstrip>span.off{opacity:.25;filter:grayscale(1)}.chstrip>span.hl{border-color:#ffd84d;transform:translateY(-3px) scale(1.12);box-shadow:0 0 10px #ffd84d}
+.chwarn{background:#5a1c22;border:1px solid #ff5c6c;border-radius:8px;padding:6px 10px;margin:6px 0;font-weight:700}
+`;document.head.appendChild(s);}
+/* after the dice lands, the die box fades so the board is clear to tap */
+{const s=document.createElement("style");s.textContent=".chdiew.done{opacity:0}";document.head.appendChild(s);}
+{const _r=chRender;chRender=function(){_r();const st=R&&R.ch;const w=document.querySelector(".chdiew");if(w&&st&&st.ph==="move"&&Date.now()-st.sp>=CHSPIN)w.classList.add("done");};}
+
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
