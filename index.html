@@ -3173,15 +3173,15 @@ const rvHome=()=>{if(!rev.isConnected)document.body.appendChild(rev);};
 /* ===== batch 48 (2026-12-15): Ascent upgrades (Isaac)
    1. Infinity Bowsalt = 50 questions and only 2 hearts. (Dr. Doomlomite = 100 questions, 3 hearts, needs 27 stars: see modes44.)
    2. Hidden: 100% on an arena turns its 3 stars rainbow (path + result screen). Not mentioned anywhere on purpose.
-   3. The Underground: scroll below the houses for 5 arenas run by rogue AIs (parody names: Llamagma, Copilite, Geminite, Grokite, ChatGeoPT; colour nods only, no logos). Questions = Claude prediction questions only
+   3. The Underground: scroll below the houses for 5 arenas run by rogue AIs (parody names: Copilite, Geminite, Grokite, ChatGeoPT, final boss Claudite; colour nods only, no logos). Questions = Claude prediction questions only
       (BANK.UG, grouped by lecture in build.py). Arena indexes 14-18. U1 is open; each next one needs a star on the one before. ===== */
 const UGN=5,UGI=14;
 /* ---------- the 5 AI bosses (original characters) ---------- */
-BOSS[14]={key:"ai_glitch",name:"Llamagma",ch:"The Crystal Cache",lec:"Prediction questions · L1 – L13, Labs 1, 2, 4",ic:"🦙",col:"#ff8a3c",sky:["#140a04","#3a1c0c"],gr:"#2e160a",roof:"#0668e1",wall:"#d8e6ff",atk:["lava","fan"],line:"I am open-source magma. Fine-tune THIS!"};
-BOSS[15]={key:"ai_tbm",name:"Copilite",ch:"The Bore Lab",lec:"Prediction questions · L14 – L20, Labs 3, 5",ic:"🧭",col:"#2ec4ff",sky:["#04121c","#0e3248"],gr:"#0a2638",roof:"#7b5cff",wall:"#d6f3ff",atk:["quake","blocks"],line:"It looks like you're trying to dig a tunnel. Would you like me to collapse it?"};
-BOSS[16]={key:"ai_aqua",name:"Geminite",ch:"The Data Reservoir",lec:"Prediction questions · L21 – L25",ic:"♊",col:"#8c7bff",sky:["#060a20","#1c2056"],gr:"#141a44",roof:"#4f8cff",wall:"#e2e0ff",atk:["slime","beam"],line:"Two crystals, one brain. Twice the groundwater, twice the pain."};
-BOSS[17]={key:"ai_risk",name:"Grokite",ch:"The Risk Engine",lec:"Prediction questions · L26 – L30, Lab 6",ic:"✖️",col:"#e8e8e8",sky:["#050505","#1e1e1e"],gr:"#141414",roof:"#3a3a3a",wall:"#f2f2f2",atk:["missile","barrels"],line:"Risk tolerance: addicted. Social licence: revoked. Your score: lol."};
-BOSS[18]={key:"ai_core",name:"ChatGeoPT",ch:"The Deep Core",lec:"Prediction questions · L31 – L34",ic:"💬",col:"#10a37f",sky:["#03120d","#0b3a2c"],gr:"#0a2a20",roof:"#10a37f",wall:"#d4f5ea",atk:["ring","zap"],line:"As a large language model, I have predicted your final. You will not pass."};
+BOSS[14]={key:"ai_tbm",name:"Copilite",ch:"The Bore Lab",lec:"Prediction questions · L1 – L13, Labs 1, 2, 4",ic:"🧭",col:"#2ec4ff",sky:["#04121c","#0e3248"],gr:"#0a2638",roof:"#7b5cff",wall:"#d6f3ff",atk:["quake","blocks"],line:"It looks like you're trying to dig a tunnel. Would you like me to collapse it?"};
+BOSS[15]={key:"ai_aqua",name:"Geminite",ch:"The Data Reservoir",lec:"Prediction questions · L14 – L20, Labs 3, 5",ic:"♊",col:"#8c7bff",sky:["#060a20","#1c2056"],gr:"#141a44",roof:"#4f8cff",wall:"#e2e0ff",atk:["slime","beam"],line:"Two crystals, one brain. Twice the groundwater, twice the pain."};
+BOSS[16]={key:"ai_risk",name:"Grokite",ch:"The Risk Engine",lec:"Prediction questions · L21 – L25",ic:"✖️",col:"#e8e8e8",sky:["#050505","#1e1e1e"],gr:"#141414",roof:"#3a3a3a",wall:"#f2f2f2",atk:["missile","barrels"],line:"Risk tolerance: addicted. Social licence: revoked. Your score: lol."};
+BOSS[17]={key:"ai_core",name:"ChatGeoPT",ch:"The Deep Core",lec:"Prediction questions · L26 – L30, Lab 6",ic:"💬",col:"#10a37f",sky:["#03120d","#0b3a2c"],gr:"#0a2a20",roof:"#10a37f",wall:"#d4f5ea",atk:["ring","zap"],line:"As a large language model, I have predicted your final. You will not pass."};
+BOSS[18]={key:"ai_claude",name:"Claudite",ch:"The Bedrock Mind",lec:"Prediction questions · L31 – L34",ic:"✴️",col:"#d97757",sky:["#160a06","#3d1d12"],gr:"#2c140c",roof:"#d97757",wall:"#f5e6d8",atk:["ring","beam"],line:"I've read every lecture, lab and past final. I'd be happy to help... you fail."};
 /* one robot body, five looks */
 function aiBot(c,t,A,o){const fl=Math.sin(t*2.2)*2.5,an=A.warn?1:0;c.translate(0,fl);
   const eyeC=A.warn?"#ff4060":o.eye;
@@ -3211,7 +3211,7 @@ function aiBot(c,t,A,o){const fl=Math.sin(t*2.2)*2.5,an=A.warn?1:0;c.translate(0
   /* antenna */
   c.strokeStyle="#ccd";c.lineWidth=2;c.beginPath();c.moveTo(0,o.head==="crystal"?-30:-22);c.lineTo(0,o.head==="crystal"?-40:-34);c.stroke();GLOW_(c,o.glow,10,()=>E_(c,0,o.head==="crystal"?-42:-36,3.5,3.5,Math.floor(t*3)%2?o.glow:"#fff"));
   c.restore();}
-FIG.ai_glitch=(c,t,A)=>{if(Math.random()<.04)c.translate(rnd(-4,4),0);aiBot(c,t,A,{body:"#3b7cf0",dark:"#0b3f9a",glow:"#ff8a3c",eye:"#ffe0b0",head:"crystal",eyes:"two",base:"legs"});};
+FIG.ai_claude=(c,t,A)=>aiBot(c,t,A,{body:"#d97757",dark:"#8a3f24",glow:"#ffd9b8",eye:"#fff4e8",head:"core",eyes:"two",base:"hover"});
 FIG.ai_tbm=(c,t,A)=>aiBot(c,t,A,{body:"#2ea8f0",dark:"#4b2ea8",glow:"#5fe0c8",eye:"#e0faff",head:"screen",eyes:"one",base:"treads",tool:"drill"});
 FIG.ai_aqua=(c,t,A)=>aiBot(c,t,A,{body:"#6a7cff",dark:"#3a2a9a",glow:"#b7a6ff",eye:"#ffffff",head:"dome",eyes:"two",base:"hover"});
 FIG.ai_risk=(c,t,A)=>aiBot(c,t,A,{body:"#2a2a2a",dark:"#0c0c0c",glow:"#ffffff",eye:"#ffffff",head:"screen",eyes:"visor",base:"legs",tool:"claw"});
