@@ -3322,5 +3322,11 @@ BOSS_EYES.e25=BOSS_EYES.doom;
    <text x="0" y="52" text-anchor="middle" font-size="11" font-weight="800" fill="#ffe2a8" stroke="#000a" stroke-width="3" paint-order="stroke">2025 Final</text></g>`);
   const g=sv.querySelectorAll(".dlair");g[g.length-1].onclick=()=>ascIntro(E25I);};}
 
+/* ===== modes48 (2026-12-15): no calculation questions in any room game (Isaac). Kart already skipped them (batch 46).
+   duQs result: each calc question is swapped for a non-calc one, chosen deterministically so every player and bot gets the same list. ===== */
+{const _dq=duQs;duQs=function(d){const ids=_dq(d);if(!Array.isArray(ids))return ids;const bad=id=>{const q=Q[id];return q&&CQS.has(CANON[q.id]);};
+  if(!ids.some(bad))return ids;const used=new Set(ids),sp=Q.filter(q=>CANON[q.id]===q.id&&!CQS.has(q.id)&&!used.has(q.id)).map(q=>q.id);let j=(ids.length*131+(ids[0]||0)*17)%Math.max(1,sp.length);
+  return ids.map(id=>bad(id)&&sp.length?sp[(j=(j+37)%sp.length)]:id);};}
+
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
