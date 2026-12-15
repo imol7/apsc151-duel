@@ -113,7 +113,7 @@ const me=localStorage.getItem("arena-id")||Math.random().toString(36).slice(2,10
 let myName=localStorage.getItem("arena-name")||"";
 let room=null,R=null,es=null,game=null,tick=null;
 const saveG=()=>{try{if(game)localStorage.setItem("arena-game",JSON.stringify({room,g:Object.assign({},game,{d:undefined})}));}catch(e){}};
-function DUA(H){let s=0;(Array.isArray(H)?H:Object.values(H||{})).forEach(x=>{if(x&&x.n&&!x.bot&&!/bot/i.test(String(x.opp||"")))s+=(+x.res||0)*(+x.w||0);});return 5000+5*s;}
+function DUA(H){let s=0;(Array.isArray(H)?H:Object.values(H||{})).forEach(x=>{if(x&&!x.bot&&!/bot/i.test(String(x.opp||"")))s+=(+x.res||0)*(+x.w||0);});return 5000+5*s;}
 const aura=()=>{try{return DUA(JSON.parse(localStorage.getItem("arena-hist")||"[]"));}catch(e){return 5000;}};
 const hist=()=>{try{return JSON.parse(localStorage.getItem("arena-hist")||"[]");}catch(e){return [];}};
 /* ---- Firebase REST + live stream ---- */
@@ -1319,7 +1319,7 @@ const DB="https://apsc151game-isaac-default-rtdb.firebaseio.com/prof.json",LSK="
 const css=document.createElement("style");css.textContent="#auraB{position:fixed;top:6px;right:8px;z-index:60;font:600 12px system-ui,sans-serif;color:#e8eaf0;text-align:right}#auraB .ab{display:inline-flex;gap:8px;align-items:center;background:#181b24ee;border:1px solid #3a4052;border-radius:999px;padding:4px 10px;cursor:pointer;box-shadow:0 2px 8px #0006}#auraB .ab:hover{border-color:#8f7cff}#auraB .lb{display:none;margin-top:4px;background:#181b24f5;border:1px solid #3a4052;border-radius:10px;padding:6px 10px;min-width:150px;text-align:left;font-size:11px;box-shadow:0 4px 12px #0007}#auraB.open .lb{display:block}#auraB .lb div{display:flex;justify-content:space-between;gap:10px;padding:1px 0}#auraB .lb b{color:#ffd84d}#auraB .lb h4{margin:0 0 3px;font-size:11px;color:#9aa3b8}";document.head.appendChild(css);
 const el=document.createElement("div");el.id="auraB";el.innerHTML='<div class="ab" title="Click for the Duel aura leaderboard"><span id="auraS">📺 —</span><span id="auraD">⚔️ —</span><span>🏆</span></div><div class="lb" id="auraL"></div>';document.body.appendChild(el);
 const num=x=>Number(x).toLocaleString(),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const DUA19=H=>{let s=0;(Array.isArray(H)?H:Object.values(H||{})).forEach(x=>{if(x&&x.n&&!x.bot&&!/bot/i.test(String(x.opp||"")))s+=(+x.res||0)*(+x.w||0);});return 5000+5*s;};/* batch 51: Duel aura comes only from duels */
+const DUA19=H=>{let s=0;(Array.isArray(H)?H:Object.values(H||{})).forEach(x=>{if(x&&!x.bot&&!/bot/i.test(String(x.opp||"")))s+=(+x.res||0)*(+x.w||0);});return 5000+5*s;};/* batch 51: Duel aura comes only from duels */
 function me(){try{const p=JSON.parse(localStorage.getItem("arena-prof")||"null");return p&&p.h||null;}catch(e){return null;}}
 function upd(){let s=null;try{const o=JSON.parse(localStorage.getItem(LSK)||"null");if(o&&typeof o.aura==="number")s=o.aura;}catch(e){}
   let d=null;try{d=DUA19(JSON.parse(localStorage.getItem("arena-hist")||"[]"));}catch(e){d=5000;}
