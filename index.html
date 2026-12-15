@@ -164,7 +164,7 @@ function onState(){if(!R)return;
 function lobby(){const d=duParse(R.code),ps=players(),link=location.origin+location.pathname+"#"+room,host=R.host===me;
   app.innerHTML=`<div class="box"><div class="dim">Room code</div><div class="big">${esc(room)}</div>
    <div class="row"><button class="btn" id="cp">📋 Copy invite link</button><button class="btn" id="lv">✕ Leave</button></div>
-   <p>${MODES[R.mode||"duel"]} · ${(R.mode||"duel")==="duel"?d.n+" questions · ":""}${R.mode==="speed"?(R.sl||60)+" s round · ":"⏱️ "+(R.tl?R.tl+" s":"auto")+" per question · "}wager <b>${d.w.toLocaleString()} aura</b> · 📚 ${esc(qfLabel(qfParse(R.f)))}</p>
+   <p>${MODES[R.mode||"duel"]} · ${(R.mode||"duel")==="duel"?d.n+" questions · ":""}${R.mode==="speed"?(R.sl||60)+" s round · ":"⏱️ "+(R.tl?R.tl+" s":"auto")+" per question · "}${botRoom()?"🤖 bot game: <b>no aura</b>":"wager <b>"+d.w.toLocaleString()+" aura</b>"} · 📚 ${esc(qfLabel(qfParse(R.f)))}</p>
    <div id="pls"></div>
    ${host?`<button class="btn p" id="st" ${ps.length<2?"disabled":""}>▶ Start ${esc(MODES[R.mode||"duel"])}</button>`:`<p class="dim">Waiting for the host to start…</p>`}
    ${ps.length<2?`<p class="dim">Send the link or the code to your opponent. This page updates the moment they join.</p>`:""}</div>`;
@@ -260,7 +260,7 @@ function tAns(k){const t=R.t;if(!t||t.turn!==me||t.pick<0||tAnsFor===t.ps)return
 /* ---------- 🏎️ Quiz Kart ---------- */
 const ITEMS=[["🍌","Banana: knocks your opponent back and spins them out"],["🍄","Mushroom: your next right answer counts double"],["🛡️","Shield: blocks the next banana"]];
 function kartStart(){const d=duParse(R.code),mp=(R.p&&R.p[me])||{},o=opp();
-  K={ids:duQs(Object.assign({},d,{n:200})),pos:mp.pos||0,i:mp.ki||0,streak:0,item:null,dbl:0,shield:0,lock:0,seen:(o&&o.ban)||0,ban:mp.ban||0,qs:0,busy:0};
+  K={ids:duQs(Object.assign({},d,{n:600})),pos:mp.pos||0,i:mp.ki||0,streak:0,item:null,dbl:0,shield:0,lock:0,seen:(o&&o.ban)||0,ban:mp.ban||0,qs:0,busy:0};
   app.innerHTML=`<div class="box kgrid"><div id="trk"></div><div class="top"><span id="kst"></span><span id="tm"></span></div><div class="bar"><i id="tb" style="background:#3fb6ff"></i></div>
    <div id="kit" style="margin:6px 0"></div><div id="kq"></div><div id="kfb"></div></div>`;
   kartTrack();kartQ();}
@@ -273,14 +273,14 @@ function kartQ(){clearInterval(kTick);if(!K||ended)return;const q=Q[K.ids[K.i%K.
 function kartAns(k){if(!K||K.busy||ended||Date.now()<K.lock)return;K.busy=1;clearInterval(kTick);const q=Q[K.ids[K.i%K.ids.length]],ok=k===q.a,t=(Date.now()-K.qs)/1000;
   [...$("kq").querySelectorAll(".vote")].forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add("right");else if(j===k)b.classList.add("wrong");});
   const fb=$("kfb");fb.className="expl";
-  if(ok){let g=Math.max(1,Math.round((8+Math.round(6*Math.max(0,1-t/15)))*KF()));if(K.dbl){g*=2;K.dbl=0;}K.pos=Math.min(100,K.pos+g);K.wr=0;K.streak++;if(K.streak%3===0&&K.item===null)K.item=Math.floor(Math.random()*3);fb.textContent="✅ +"+g+"% boost! "+(q.e||"");}
+  if(ok){let g=KSTEP();if(K.dbl){g*=2;K.dbl=0;}K.pos=Math.min(100,K.pos+g);K.wr=0;K.streak++;if(K.streak%3===0&&K.item===null)K.item=Math.floor(Math.random()*3);fb.textContent="✅ +"+Math.round(g/KSTEP())+"/10 lap! "+(K.pos>=100?"🏁":KLAPN(K.pos)%10===0?"🏁 Lap "+Math.floor(K.pos*KL()/100+1e-6)+" done!":"Lap "+Math.min(KL(),Math.floor(K.pos*KL()/100+1e-6)+1)+": "+KLAPN(K.pos)+"/10 right")+" "+(q.e||"");}
   else{K.streak=0;K.wr=(K.wr||0)+1;if(K.wr>=3){K.wr=0;K.lock=Date.now()+5000;fb.textContent="💫 3 wrong in a row: spin out for 5s! It was "+LET[q.a]+". "+(q.e||"");}else{fb.textContent="❌ "+(k<0?"Out of time. ":"")+K.wr+"/3 wrong in a row (3 = 5s spin out). It was "+LET[q.a]+". "+(q.e||"");}}
   K.i++;const up={pos:K.pos,ki:K.i};if(K.pos>=100){up.fin=true;up.finAt={".sv":"timestamp"};}api("p/"+me,"PATCH",up);kartTrack();
   setTimeout(()=>{if(!ended&&K&&K.pos<100)kartQ();},ok?1400:2600);}
 function kartItem(){if(K.item===null)return;const it=K.item;K.item=null;
   if(it===0){K.ban++;api("p/"+me,"PATCH",{ban:K.ban});toast("🍌 Banana thrown!");}else if(it===1){K.dbl=1;toast("🍄 Next right answer counts double");}else{K.shield=1;toast("🛡️ Shield up");}kartTrack();}
 function kartUpd(){const o=opp();if(!K)return;
-  if(o&&(o.ban||0)>K.seen){K.seen=o.ban;if(K.shield){K.shield=0;toast("🛡️ Shield blocked a banana!");}else{K.pos=Math.max(0,K.pos-Math.max(1,Math.round(6*KF())));K.lock=Date.now()+1500;K.streak=0;toast("🍌 Hit by a banana! −6%");api("p/"+me,"PATCH",{pos:K.pos});}}
+  if(o&&(o.ban||0)>K.seen){K.seen=o.ban;if(K.shield){K.shield=0;toast("🛡️ Shield blocked a banana!");}else{K.pos=Math.max(0,K.pos-KSTEP());K.lock=Date.now()+1500;K.streak=0;toast("🍌 Hit by a banana! −6%");api("p/"+me,"PATCH",{pos:K.pos});}}
   const fins=players().filter(p=>p.fin&&p.finAt).sort((a,b)=>a.finAt-b.finAt);
   if(fins.length&&!ended){ended=true;clearInterval(kTick);const res=fins[0].id===me?1:-1,w=duParse(R.code).w;record(room,o?o.name:"?",res,w,"🏎️ race "+Math.round(K.pos)+"% vs "+Math.round((o&&o.pos)||0)+"%");
     const box=document.createElement("div");box.innerHTML=endBox(res,o?o.name:"?",w,"");app.prepend(box.firstChild);$("kq").innerHTML="";$("kit").innerHTML="";endWire();}
@@ -317,7 +317,7 @@ function kartTrack(){const lane=(n,p,c)=>`<div style="margin:6px 0"><div class="
   const s=$("kst");if(s)s.textContent=`Streak ${K.streak} 🔥${K.dbl?" · 🍄 ready":""}${K.shield?" · 🛡️ on":""}`;
   const it=$("kit");if(it&&!ended){it.innerHTML="";if(K.item!==null){const b=document.createElement("button");b.className="btn p";b.textContent="Use "+ITEMS[K.item][0];b.onclick=kartItem;it.appendChild(b);const s2=document.createElement("span");s2.className="dim";s2.style.marginLeft="8px";s2.textContent=ITEMS[K.item][1];it.appendChild(s2);}else it.innerHTML='<span class="dim" style="font-size:13px">3 right in a row = item box 🎁 (🍌 hits everyone)</span>';}}
 function kartUpd(){if(!K)return;if(typeof K.seen!=="object"){const m={};others().forEach(o=>m[o.id]=o.ban||0);K.seen=m;}
-  others().forEach(o=>{const b=o.ban||0;if(K.seen[o.id]===undefined)K.seen[o.id]=b;if(b>K.seen[o.id]){K.seen[o.id]=b;if(K.shield){K.shield=0;toast("🛡️ Shield blocked "+o.name+"'s banana!");}else{K.pos=Math.max(0,K.pos-Math.max(1,Math.round(6*KF())));K.lock=Date.now()+1500;K.streak=0;toast("🍌 "+o.name+" hit you! −6%");api("p/"+me,"PATCH",{pos:K.pos});}}});
+  others().forEach(o=>{const b=o.ban||0;if(K.seen[o.id]===undefined)K.seen[o.id]=b;if(b>K.seen[o.id]){K.seen[o.id]=b;if(K.shield){K.shield=0;toast("🛡️ Shield blocked "+o.name+"'s banana!");}else{K.pos=Math.max(0,K.pos-KSTEP());K.lock=Date.now()+1500;K.streak=0;toast("🍌 "+o.name+" hit you! −6%");api("p/"+me,"PATCH",{pos:K.pos});}}});
   const ps=players(),fins=ps.filter(p=>p.fin&&p.finAt).sort((a,b)=>a.finAt-b.finAt);
   if(fins.length&&!ended){ended=true;clearInterval(kTick);
     const rk=ps.map(p=>({id:p.id,name:p.name,pos:p.id===me?K.pos:(p.pos||0),fa:p.finAt||Infinity})).sort((a,b)=>a.fa-b.fa||b.pos-a.pos);
@@ -542,7 +542,7 @@ function podium(rk){const top=rk.slice(0,3),ord=[1,0,2].filter(i=>top[i]),h=[120
   return `<div style="display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:10px 0 4px">${ord.map(i=>`<div style="text-align:center;width:90px"><div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(top[i].id===me?"You":top[i].name)}</div><div style="font-size:24px">🏎️</div>
    <div style="height:${h[i]}px;border-radius:8px 8px 0 0;background:linear-gradient(${["#ffd84d,#c99a00","#d9dde6,#8f96a6","#e39a5c,#9a5a2a"][i]});display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-size:22px;font-weight:900;color:#0009">${i+1}</div></div>`).join("")}</div>`;}
 function kartUpd(){if(!K)return;if(typeof K.seen!=="object"){const m={};others().forEach(o=>m[o.id]=o.ban||0);K.seen=m;}
-  others().forEach(o=>{const b=o.ban||0;if(K.seen[o.id]===undefined)K.seen[o.id]=b;if(b>K.seen[o.id]){K.seen[o.id]=b;if(K.shield){K.shield=0;toast("🛡️ Shield blocked "+o.name+"'s banana!");popFx("🛡️ Blocked!");}else{K.pos=Math.max(0,K.pos-Math.max(1,Math.round(6*KF())));K.lock=Date.now()+1500;K.streak=0;toast("🍌 "+o.name+" hit you! −6%");api("p/"+me,"PATCH",{pos:K.pos});}}});
+  others().forEach(o=>{const b=o.ban||0;if(K.seen[o.id]===undefined)K.seen[o.id]=b;if(b>K.seen[o.id]){K.seen[o.id]=b;if(K.shield){K.shield=0;toast("🛡️ Shield blocked "+o.name+"'s banana!");popFx("🛡️ Blocked!");}else{K.pos=Math.max(0,K.pos-KSTEP());K.lock=Date.now()+1500;K.streak=0;toast("🍌 "+o.name+" hit you! −6%");api("p/"+me,"PATCH",{pos:K.pos});}}});
   const ps=players(),fins=ps.filter(p=>p.fin&&p.finAt).sort((a,b)=>a.finAt-b.finAt);
   if(fins.length&&!ended){ended=true;clearInterval(kTick);
     const rk=ps.map(p=>({id:p.id,name:p.name,pos:p.id===me?K.pos:(p.pos||0),fa:p.finAt||Infinity})).sort((a,b)=>a.fa-b.fa||b.pos-a.pos);
@@ -566,7 +566,7 @@ function botTick(){if(!R||!R.start||R.host!==me||!R.p)return;const m=R.mode||"du
     if(m==="duel"){if(b.done||now<st.t)return;st.ids=st.ids||duQs(d);const i=b.i||0,q=Q[st.ids[i]],dt=rnd(4,14),ok=bPick(q,acc)===q.a;
       const right=(b.right||0)+(ok?1:0),tenths=(b.tenths||0)+Math.round(dt*10),ni=i+1,up={i:ni,right,tenths};if(ni>=st.ids.length){up.done=true;up.rc=duEnc(d.v,right,tenths);}
       api("p/"+id,"PATCH",up);st.t=now+dt*1000;}
-    else if(m==="kart"){if(ended||b.fin||now<st.t)return;const ok=Math.random()<acc;let pos=b.pos||0;if(ok)pos=Math.min(100,pos+Math.max(1,Math.round((8+Math.round(rnd(0,6)))*KF())));
+    else if(m==="kart"){if(ended||b.fin||now<st.t)return;const ok=Math.random()<acc;let pos=b.pos||0;if(ok)pos=Math.min(100,pos+KSTEP());
       const up={pos};if(pos>=100){up.fin=true;up.finAt=SV;}api("p/"+id,"PATCH",up);st.t=now+rnd(3500,9000)+(ok?0:2500);}
     else if(m==="elim"){const g=R.g;if(!g||g.end||!arr(g.alive).includes(id))return;if(st.r!==g.r){st.r=g.r;st.t=now+rnd(3000,11000);return;}
       if(now<st.t||b.r===g.r)return;const q=Q[eIds()[g.r]];api("p/"+id,"PATCH",{r:g.r,k:bPick(q,acc)});st.t=now+999999;}
@@ -1333,14 +1333,16 @@ upd();setInterval(upd,2000);addEventListener("storage",upd);
 })();
 
 /* ===== batch 20 (2026-12-13): Quiz Kart laps (default 10, adjustable) + track left / questions right ===== */
-const kLaps=()=>{const e=$("laps");return e?Math.max(1,+e.value||10):10;};
-const KL=()=>Math.max(1,(R&&+R.laps)||10);
+const kLaps=()=>{const e=$("laps");return e?Math.max(1,+e.value||3):3;};
+const KL=()=>Math.max(1,(R&&+R.laps)||3);
 const KLAP=pos=>pos>=100?.996:(pos/100*KL())%1;   /* fraction of the loop for the car */
-const KF=()=>10/KL();                              /* boost scale: 10 laps = old race length, fewer = shorter, more = longer */
+const KF=()=>10/KL();                              /* old boost scale (unused for gains since batch 42) */
+const KSTEP=()=>100/(KL()*10)+1e-7;                /* Isaac 2026-12-15: 1 lap = 10 right answers */
+const KLAPN=pos=>Math.min(10,Math.round(((pos*KL()/100)%1)*10));
 {const s=document.createElement("style");s.textContent="@media(min-width:900px){body.kartw .wrap{max-width:1280px}.kgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px 22px;align-items:start}.kgrid>#trk{grid-column:1;grid-row:1/span 7;position:sticky;top:10px}.kgrid>:not(#trk){grid-column:2}}";document.head.appendChild(s);}
 {const _ks=kartStart;kartStart=function(){document.body.classList.add("kartw");_ks();};}
 {const _h=home;home=function(){document.body.classList.remove("kartw");_h();
-  const sl=$("sll");if(!sl||$("lapl"))return;const l=document.createElement("label");l.id="lapl";l.innerHTML='🏁 Laps <select id="laps">'+[3,5,10,15,20,30].map(x=>`<option value="${x}"${x===10?" selected":""}>${x}</option>`).join("")+'</select>';sl.after(l);
+  const sl=$("sll");if(!sl||$("lapl"))return;const l=document.createElement("label");l.id="lapl";l.innerHTML='🏁 Laps <select id="laps">'+[1,2,3,5,10].map(x=>`<option value="${x}"${x===3?" selected":""}>${x} (${x*10} right)</option>`).join("")+'</select>';sl.after(l);
   const vis=()=>{l.style.display=selMode==="kart"?"":"none";};vis();document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",vis));};}
 
 /* ===== batch 21 (2026-12-13): typed aura wager (min 10, max your aura) + leaderboard toggle Normal / Duel ===== */
@@ -1580,7 +1582,7 @@ tvUpd();
 const WAG="Everyone puts up the same wager (you type it, min 10, up to your aura). The winner gains it, the loser loses it; a draw moves nothing. Tick \"just the game\" to play with no questions and no aura.";
 const HOW={
  duel:["Everyone gets the same questions at the same time.","Pick the answer you think is right before the timer runs out. Your answer sheet stays up until you tap Next.","Most right answers wins; if tied, the faster total time wins.",WAG],
- kart:["Answer to drive. Each question is a burst of speed.","Right answer = your kart speeds forward (faster if you answer quickly) and drifts through the bends. Wrong or too slow = no boost, and 3 wrong in a row = you spin out for 5 seconds. Streaks give items: 🍌 banana, 🍄 double boost, 🛡️ shield, 🦑 squid (pick a rival: their screen goes black for a few seconds). Pick your track in the setup.","First to finish the laps wins (you pick the lap count).",WAG],
+ kart:["Answer to drive. Each question is a burst of speed.","Every right answer moves your kart 1/10 of a lap: 10 right = 1 lap. Wrong or too slow = no boost, and 3 wrong in a row = you spin out for 5 seconds. Streaks give items: 🍌 banana, 🍄 double boost, 🛡️ shield, 🦑 squid (pick a rival: their screen goes black for a few seconds). Pick your track in the setup.","First to finish the laps wins (you pick the lap count).",WAG],
  elim:["One question per round, everyone answers.","Miss it (or run out of time) and you're out.","Last one standing wins.",WAG],
  speed:["60 seconds on the clock (you can change it).","Answer as many questions as you can. You get the next one right away.","Highest score wins.",WAG],
  ttt:["Take turns. On your turn, tap a square.","Answer that square's question: right = the square is yours, wrong = it stays open and your turn is over.","Get three in a row to win.",WAG],
@@ -1961,7 +1963,7 @@ const ascStars=()=>{const a=ascLoad();let n=0;for(let i=0;i<13;i++)n+=a.s[i]||0;
 function ascOpen(i,a){a=a||ascLoad();if(i===0)return true;if(i<12)return(a.s[i-1]||0)>=1;for(let k=0;k<12;k++)if((a[ "s"][k]||0)<1)return false;return true;}
 function ascCur(a){a=a||ascLoad();for(let i=0;i<13;i++){if(!ascOpen(i,a))return Math.max(0,i-1);if((a.s[i]||0)<1)return i;}return 12;}
 function ascShuffle(x){for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
-/* every real past-exam question of the chapter (2013-2024, every year), each once; the summit is 40 random ones from all chapters */
+/* every real past-exam question of the chapter (2013-2025, every year), each once; the summit is 40 random ones from all chapters */
 function ascPool(i){const CHm=BANK.CH,ids=[];for(const c in CHm)if(i===12||CHm[c][0]===i)ids.push(CHm[c][2]);ascShuffle(ids);return i===12?ids.slice(0,40):ids;}
 const ascTab=w=>{document.querySelectorAll("#arTabs a").forEach(a=>a.classList.toggle("on",a.dataset.t===w));};
 {const s=document.createElement("style");s.textContent=`
@@ -2008,7 +2010,7 @@ function ascView(){asStop();ASV="path";F=null;revWait=null;revClose();const a=as
 function ascIntro(i){asStop();ASV="intro";const B=BOSS[i],a=ascLoad(),n=ascPool(i).length,s=a.s[i]||0;$("back").textContent="← Path";
   app.innerHTML=`<div class="box asv"><div class="ahead"><b>${B.ic} Arena ${i<12?i+1:"13 · Summit"}: ${esc(B.ch)}</b></div><div class="dim">Lectures: ${esc(B.lec)}</div>
    <div class="ascene"><canvas id="acv"></canvas></div><h3 style="margin:10px 0 2px">${esc(B.name)}</h3><div class="dim" style="font-style:italic">“${esc(B.line)}”</div>
-   <p>${i<12?`<b>${n}</b> real past-exam questions from this chapter (2013 to 2024, every year, none repeated).`:`<b>${n}</b> real past-exam questions picked at random from every chapter.`}<br>Wrong 3 times in a row and ${esc(B.name)} attacks. You have ${"❤️".repeat(ascHearts(n))} (${ascHearts(n)}, scaled to the question count) and lose one per hit. Out of hearts = defeat.</p>
+   <p>${i<12?`<b>${n}</b> real past-exam questions from this chapter (2013 to 2025, every year, none repeated).`:`<b>${n}</b> real past-exam questions picked at random from every chapter.`}<br>Wrong 3 times in a row and ${esc(B.name)} attacks. You have ${"❤️".repeat(ascHearts(n))} (${ascHearts(n)}, scaled to the question count) and lose one per hit. Out of hearts = defeat.</p>
    <div class="asstars">${[0,1,2].map(k=>`<span style="${k<s?"":"filter:grayscale(1) opacity(.4)"}">⭐</span>`).join("")}</div><div class="dim" style="text-align:center">Best: ${a.p[i]?Math.round(a.p[i]*100)+"%":"not played yet"}</div>
    <button class="btn p" id="asgo" style="width:100%;font-size:18px;padding:12px;margin-top:10px">⚔️ Fight ${esc(B.name)}</button></div>`;
   asInit($("acv"),i);AS.enter=1;$("asgo").onclick=()=>ascFight(i);}
@@ -2883,6 +2885,37 @@ function shAfter(){const st=shSt();if(!st||shDone(st)||ended)return;shBanner(st)
 .shpips{margin-left:auto;display:inline-flex;gap:3px}.shpips i{font-style:normal;font-size:16px;opacity:.22;filter:grayscale(1)}.shpips i.on{opacity:1;filter:none}
 .shre{display:flex;justify-content:center;align-items:center;gap:10px;margin:6px 0}.shre .shpips{margin-left:0}
 `;document.head.appendChild(s);}
+
+/* ===== batch 42 (2026-12-15): quick fixes
+   1. Ascent intro/result card is a centred card on PC (it used the full-width path trick and slid off the left when the question panel padding was on)
+   2. No repeated questions inside a game: every game gets its own order (seeded by the room's start time), and near-identical
+      questions (same wording, different year) count as one. Lists only wrap around once the whole pool is used.
+   3. Bot games give and take no aura (Isaac: can't gain aura from bots). ===== */
+{const s=document.createElement("style");s.textContent=
+"@media(min-width:900px){.box.asv{width:auto!important;max-width:820px!important;margin-left:auto!important;margin-right:auto!important}"+
+".box.asv .ascene canvas{max-height:46vh;object-fit:contain}}";document.head.appendChild(s);}
+/* the Ascent path view keeps its full-width look, but never with the in-game panel padding */
+{const _ai=ascIntro;ascIntro=function(i){document.body.classList.remove("qfx");_ai(i);};}
+{const _av=ascView;ascView=function(){document.body.classList.remove("qfx");_av();};}
+
+/* ---- 2. no repeats ---- */
+const qNorm=t=>String(t||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,80);
+function qDedupe(ids,n){const seen=new Set(),out=[],dup=[];for(const id of ids){const q=Q[id];const t=q?qNorm(q.q)+"|"+qNorm((q.o||[])[q.a]):String(id);if(seen.has(t)){dup.push(id);continue;}seen.add(t);out.push(id);}
+  if(n===undefined)return out;const u=out.slice(0,n),base=u.length?u.slice():dup.slice();while(u.length<n&&base.length)u.push(...base.slice(0,n-u.length));return u;}
+{const _dq=duQs,memo=new Map();
+ duQs=function(d){if(!d)return _dq(d);const st=(typeof R!=="undefined"&&R&&R.start)||0,key=[d.v,d.n,d.noqz?1:0,st,JSON.stringify((typeof R!=="undefined"&&R&&R.f)||null)].join("|");
+  if(memo.has(key))return memo.get(key).slice();
+  const v2=st?d.v+1000+(Math.floor(st/7)%99991):d.v,big=_dq(Object.assign({},d,{v:v2,n:Math.max(d.n,2000)}));
+  /* `big` wraps around when the pool is short: keep only the first pass, then wrap that de-duplicated list */
+  const first=[],seen=new Set();for(const id of big){if(seen.has(id))break;seen.add(id);first.push(id);}
+  const out=qDedupe(first,d.n);if(memo.size>40)memo.clear();memo.set(key,out);return out.slice();};}
+{const _ap=ascPool;ascPool=function(i){return qDedupe(_ap(i));};}
+
+/* ---- 3. bot games: no aura either way ---- */
+function botRoom(){return typeof R!=="undefined"&&!!R&&!!R.p&&Object.values(R.p).some(p=>p&&p.bot);}
+function noBotAura(fn){return function(){if(!botRoom())return fn.apply(this,arguments);const a0=aura(),h0=hist().length;const r=fn.apply(this,arguments);
+  if(aura()!==a0)localStorage.setItem("arena-aura",String(a0));const H=hist();if(H.length>h0&&H[0]){H[0].w=0;H[0].bot=1;if(H[0].lbl&&!/no aura/.test(H[0].lbl))H[0].lbl+=" · 🤖 no aura";localStorage.setItem("arena-hist",JSON.stringify(H));}return r;};}
+record=noBotAura(record);settle=noBotAura(settle);result=noBotAura(result);
 
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
