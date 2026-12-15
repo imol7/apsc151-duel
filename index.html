@@ -113,7 +113,7 @@ const me=localStorage.getItem("arena-id")||Math.random().toString(36).slice(2,10
 let myName=localStorage.getItem("arena-name")||"";
 let room=null,R=null,es=null,game=null,tick=null;
 const saveG=()=>{try{if(game)localStorage.setItem("arena-game",JSON.stringify({room,g:Object.assign({},game,{d:undefined})}));}catch(e){}};
-function DUA(H){let s=0;(Array.isArray(H)?H:Object.values(H||{})).forEach(x=>{if(x&&!x.bot&&!/bot/i.test(String(x.opp||"")))s+=(+x.res||0)*(+x.w||0);});return 5000+5*s;}
+function DUA(H){let s=0;(Array.isArray(H)?H:Object.values(H||{})).forEach(x=>{if(x&&!x.bot)s+=(+x.res||0)*(+x.w||0);});return 5000+5*s;}
 const aura=()=>{try{return DUA(JSON.parse(localStorage.getItem("arena-hist")||"[]"));}catch(e){return 5000;}};
 const hist=()=>{try{return JSON.parse(localStorage.getItem("arena-hist")||"[]");}catch(e){return [];}};
 /* ---- Firebase REST + live stream ---- */
@@ -1319,7 +1319,7 @@ const DB="https://apsc151game-isaac-default-rtdb.firebaseio.com/prof.json",LSK="
 const css=document.createElement("style");css.textContent="#auraB{position:fixed;top:6px;right:8px;z-index:60;font:600 12px system-ui,sans-serif;color:#e8eaf0;text-align:right}#auraB .ab{display:inline-flex;gap:8px;align-items:center;background:#181b24ee;border:1px solid #3a4052;border-radius:999px;padding:4px 10px;cursor:pointer;box-shadow:0 2px 8px #0006}#auraB .ab:hover{border-color:#8f7cff}#auraB .lb{display:none;margin-top:4px;background:#181b24f5;border:1px solid #3a4052;border-radius:10px;padding:6px 10px;min-width:150px;text-align:left;font-size:11px;box-shadow:0 4px 12px #0007}#auraB.open .lb{display:block}#auraB .lb div{display:flex;justify-content:space-between;gap:10px;padding:1px 0}#auraB .lb b{color:#ffd84d}#auraB .lb h4{margin:0 0 3px;font-size:11px;color:#9aa3b8}";document.head.appendChild(css);
 const el=document.createElement("div");el.id="auraB";el.innerHTML='<div class="ab" title="Click for the Duel aura leaderboard"><span id="auraS">📺 —</span><span id="auraD">⚔️ —</span><span>🏆</span></div><div class="lb" id="auraL"></div>';document.body.appendChild(el);
 const num=x=>Number(x).toLocaleString(),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const DUA19=H=>{let s=0;(Array.isArray(H)?H:Object.values(H||{})).forEach(x=>{if(x&&!x.bot&&!/bot/i.test(String(x.opp||"")))s+=(+x.res||0)*(+x.w||0);});return 5000+5*s;};/* batch 51: Duel aura comes only from duels */
+const DUA19=H=>{let s=0;(Array.isArray(H)?H:Object.values(H||{})).forEach(x=>{if(x&&!x.bot)s+=(+x.res||0)*(+x.w||0);});return 5000+5*s;};/* batch 51: Duel aura comes only from duels */
 function me(){try{const p=JSON.parse(localStorage.getItem("arena-prof")||"null");return p&&p.h||null;}catch(e){return null;}}
 function upd(){let s=null;try{const o=JSON.parse(localStorage.getItem(LSK)||"null");if(o&&typeof o.aura==="number")s=o.aura;}catch(e){}
   let d=null;try{d=DUA19(JSON.parse(localStorage.getItem("arena-hist")||"[]"));}catch(e){d=5000;}
@@ -3333,7 +3333,7 @@ lbCalc=function(){const duel=LBM==="duel";return Object.keys(LBraw||{}).map(k=>{
 {const s=document.createElement("style");s.textContent="#auraL{cursor:pointer}#fullLB{position:fixed;inset:0;background:#000b;z-index:200;display:flex;align-items:center;justify-content:center}#fullLB .bx{background:#181b24;border:1px solid #3a4052;border-radius:16px;padding:16px 18px;width:min(520px,94vw);max-height:84vh;overflow:auto;color:#e8eaf0;font:600 14px system-ui,sans-serif}#fullLB .r{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #2a2f3c}#fullLB h3{margin:0 0 8px}";document.head.appendChild(s);}
 document.addEventListener("click",async e=>{if(!e.target.closest("#auraL"))return;if($("fullLB"))return;const ov=document.createElement("div");ov.id="fullLB";ov.innerHTML='<div class="bx"><h3>🏆 Full leaderboard · Aura</h3><div id="flb">Loading…</div><p class="dim" style="font-size:12px">Aura from games against real players. Tap outside to close.</p></div>';ov.onclick=ev=>{if(ev.target===ov)ov.remove();};document.body.appendChild(ov);
   let all={};try{all=await(await fetch("https://apsc151game-isaac-default-rtdb.firebaseio.com/prof.json")).json()||{};}catch(er){}
-  const p=prof(),m=p?p.h:null,rows=Object.keys(all).map(k=>{const A=arr(all[k]&&all[k].hist).filter(x=>x&&!x.bot&&!/bot/i.test(String(x.opp||""))),w=A.filter(x=>x.res>0).length,l=A.filter(x=>x.res<0).length;return{k,name:(all[k]&&all[k].name)||k,w,l,aura:DUA(A)};}).sort((a,b)=>b.aura-a.aura||b.w-a.w);
+  const p=prof(),m=p?p.h:null,rows=Object.keys(all).map(k=>{const A=arr(all[k]&&all[k].hist).filter(x=>x&&!x.bot),w=A.filter(x=>x.res>0).length,l=A.filter(x=>x.res<0).length;return{k,name:(all[k]&&all[k].name)||k,w,l,aura:DUA(A)};}).sort((a,b)=>b.aura-a.aura||b.w-a.w);
   const medal=["🥇","🥈","🥉"],f=$("flb");if(f)f.innerHTML=rows.length?rows.map((r,i)=>`<div class="r"${r.k===m?' style="font-weight:800;color:#ffd84d"':''}><span>${medal[i]||(i+1)+"."} ${esc(r.name)}${r.k===m?" (you)":""}</span><span>${r.w}W ${r.l}L · ⚡${r.aura.toLocaleString()}</span></div>`).join(""):"No players yet";});
 
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
