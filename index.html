@@ -3299,5 +3299,28 @@ let ASRESUME=-1;
 /* ===== modes46 (2026-12-15): Right Arrow = Next in the answer review ===== */
 document.addEventListener("keydown",e=>{if(e.key!=="ArrowRight"||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;const b=$("rvnx");if(b&&b.isConnected&&rev.className.indexOf("on")>=0){e.preventDefault();b.click();}});
 
+/* ===== modes47 (2026-12-15): BOSS 2025 FINAL (Isaac): fortress LEFT of the Summit, styled like Doom's (modes44).
+   Shows once the Summit is unlocked (all 12 chapters starred). No star requirement. Questions = the Dec 2025 final (source E25). Ascent index 19. ===== */
+const E25I=19;
+BOSS[E25I]={key:"e25",name:"The 2025 Final",ch:"Secret Arena: The 2025 Final",lec:"Every question from the Dec 2025 final",ic:"📜",col:"#ffb02e",sky:["#0c0802","#3a2608"],gr:"#2a1c08",roof:"#8a5a12",wall:"#d8c9a8",atk:["barrage"],line:"I am last year's exam. You never saw me coming, and I never forgot you."};
+ASC_SHORT[E25I]="2025";
+FIG.e25=function(c,t,A){c.save();c.filter="hue-rotate(250deg) saturate(1.3)";if(FIG.doom)FIG.doom(c,t,A);c.restore();};
+BOSS_EYES.e25=BOSS_EYES.doom;
+{const _ap=ascPool;ascPool=function(i){if(i!==E25I)return _ap(i);const ids=[];Q.forEach((q,id)=>{if(q&&q.s==="E25")ids.push(id);});return qDedupe(ascShuffle(ids));};}
+{const _o=ascOpen;ascOpen=function(i,a){if(i===E25I)return _o(12,a||ascLoad());return _o(i,a);};}
+{const _m=ascMerge;ascMerge=function(str){_m(str);try{const r=JSON.parse(str),l=ascLoad(),i=E25I;l.s[i]=Math.max(l.s[i]||0,(r.s||[])[i]||0);l.p[i]=Math.max(l.p[i]||0,(r.p||[])[i]||0);l.c[i]=(l.c[i]||0)||((r.c||[])[i]||0);ascSave(l);}catch(e){}};}
+{const _i=ascIntro;ascIntro=function(i){_i(i);if(i!==E25I)return;const h=app.querySelector(".ahead b");if(h)h.textContent="📜 Secret Arena: The 2025 Final";
+  const n=ascPool(i).length,p=app.querySelector(".box.asv p");if(p)p.innerHTML=`<b>${n}</b> questions: the whole Dec 2025 final, nothing else. Wrong 3 times in a row and it attacks. You have ${"❤️".repeat(ascHearts(n))} (${ascHearts(n)}) and lose one per hit. Out of hearts = back to question 1.`;
+  const b=app.querySelector(".box.asv");if(b)b.style.borderColor="#ffb02e";};}
+{const _r=ascResult;ascResult=function(){const i=F&&F.i;_r();if(i===E25I){const h=app.querySelector(".box.asv h3");if(h&&/defeated/i.test(h.textContent))h.textContent="🏆 The 2025 Final is defeated!";}};}
+{const _v=ascView;ascView=function(){_v();const a=ascLoad();if(!ascOpen(12,a))return;const sv=$("aspath");if(!sv)return;
+  const s=a.s[E25I]||0;let st="";for(let k=0;k<3;k++)st+=`<path d="${starPath(-18+k*18,30,8)}" fill="${k<s?"#ffb02e":"#0003"}" stroke="${k<s?"#fff":"#ffb02eaa"}" stroke-width="1.2"/>`;
+  sv.insertAdjacentHTML("beforeend",`<g class="dlair" transform="translate(82,72)"><g class="dfl"><ellipse cx="0" cy="18" rx="44" ry="10" fill="#ffb02e33"/>
+   <path d="M-40,8 L-30,-34 L-20,-34 L-20,-48 L-10,-48 L-10,-34 L10,-34 L10,-48 L20,-48 L20,-34 L30,-34 L40,8 L22,22 L-22,22Z" fill="#3a3226" stroke="#ffb02e" stroke-width="1.6"/>
+   <path d="M-8,22 L-8,4 Q0,-6 8,4 L8,22Z" fill="#100a02"/><rect x="-28" y="-20" width="8" height="10" fill="#ffb02e" opacity=".85"/><rect x="20" y="-20" width="8" height="10" fill="#ffb02e" opacity=".85"/>
+   <path d="M-6,-58 Q0,-74 6,-58" fill="#ffb02e"/><text x="0" y="-16" text-anchor="middle" font-size="16">📜</text></g>${st}
+   <text x="0" y="52" text-anchor="middle" font-size="11" font-weight="800" fill="#ffe2a8" stroke="#000a" stroke-width="3" paint-order="stroke">2025 Final</text></g>`);
+  const g=sv.querySelectorAll(".dlair");g[g.length-1].onclick=()=>ascIntro(E25I);};}
+
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
