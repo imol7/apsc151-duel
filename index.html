@@ -2789,5 +2789,12 @@ function specQ(q,pick,showAns){const opts=q.o.map((o,j)=>{const c=showAns?(j===q
     h+=`</div>`;});
   box.insertAdjacentHTML("beforeend",h);};}
 
+/* ===== batch 41 (2026-12-15): The Ascent = NO timer (no "Out of time" ever), and running out of hearts restarts the chapter from question 1 ===== */
+{const s=document.createElement("style");s.textContent=".box.asc #tm,.box.asc .bar:has(#tb){display:none!important}";document.head.appendChild(s);}
+{const _a=ascAsk;ascAsk=function(){_a();if(!F)return;clearInterval(F.tm);F.tm=0;const t=$("tm");if(t)t.textContent="";};}
+{const _f=ascFight;ascFight=function(i){_f(i);};}
+{const _p=ascPick;ascPick=function(q,k){if(k<0)return;/* no timeouts */_p(q,k);
+  if(F&&F.over){const i=F.i;revWait=()=>{toast("💀 Out of hearts! Back to question 1 with full hearts");setTimeout(()=>{if(ASV==="fight")ascFight(i);},250);};}};}
+
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
