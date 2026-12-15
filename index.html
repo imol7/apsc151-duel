@@ -2100,5 +2100,21 @@ function qsBadge(){let b=document.getElementById("qsB");if(!b){b=document.create
   const S=qsStats();b.innerHTML=`<b>✅ ${S.r}</b><i>❌ ${S.w}</i><span>${qsPct(S.r,S.w)}</span><span style="color:#9aa3b8">last ${S.n100<100?S.n100:100}: ${qsPct(S.r100,S.n100-S.r100)}</span>`;}
 qsBadge();
 
+/* ===== batch 34 (2026-12-15): PC (>=900px) = the question panel is ALWAYS a fixed, rigid frame on the right (game on the left).
+   The question box (any game) and the answer review (#rev) occupy the SAME fixed rectangle, so nothing moves or resizes between asking and feedback. ===== */
+{const s=document.createElement("style");s.textContent=
+"@media(min-width:900px){"+
+"body.qfx{padding-right:calc(min(580px,40vw) + 36px)}body.qfx .wrap{max-width:none}"+
+"body.qfx .qgrid{display:block!important}body.qfx .qgrid>*{grid-column:auto!important;grid-row:auto!important}"+
+"body.qfx .qfix,body.qfx #rev.on{position:fixed!important;right:16px;top:54px;left:auto;bottom:auto;width:min(580px,40vw);height:calc(100vh - 70px);max-height:none!important;box-sizing:border-box;overflow:auto;margin:0!important;border-radius:16px}"+
+"body.qfx .qfix{z-index:20;padding:16px;background:rgba(18,16,40,.92);border:2px solid rgba(255,255,255,.14)}"+
+"body.qfx #rev.on{z-index:21;padding:0;background:none;display:block;animation:none}"+
+"body.qfx #rev.on .revc{height:100%;box-sizing:border-box;max-width:none;width:auto;max-height:none;overflow:auto;border-radius:16px}"+
+"body.qfx .box,body.qfx .wrap{transform:none!important;animation:none!important;filter:none!important}body.qfx .qfix:empty{visibility:hidden}}";
+document.head.appendChild(s);}
+{const _qb=qBox;qBox=function(el,q,onPick,dis){if(el&&!(typeof R!=="undefined"&&R&&R.nq&&R.start)){el.classList.add("qfix");document.body.classList.add("qfx");}_qb(el,q,onPick,dis);};}
+{let q=0;const chk=()=>{q=0;const inG=(typeof R!=="undefined"&&R&&R.start&&!R.nq)||(typeof ASV!=="undefined"&&ASV==="fight");const has=!!app.querySelector(".qfix");document.body.classList.toggle("qfx",inG||has);};
+ new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(chk);}).observe(app,{childList:true,subtree:true});setInterval(chk,500);}
+
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
