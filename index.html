@@ -2772,5 +2772,22 @@ let AVIMG=null;
 function avImg(){const i=avGet();if(i<0)return null;if(AVIMG&&AVIMG.i===i)return AVIMG.im;const im=new Image();im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(avSVG(i,96).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" '));AVIMG={i,im};return im;}
 {const proto=CanvasRenderingContext2D.prototype,_ft=proto.fillText;proto.fillText=function(t,x,y,...r){if(t==="👷"&&this.canvas&&(this.canvas.id==="acv"||(AS&&this.canvas===AS.cv))){const im=avImg();if(im&&im.complete&&im.naturalWidth){this.drawImage(im,x-17,y-17,34,34);return;}}return _ft.call(this,t,x,y,...r);};}
 
+/* ===== batch 38 (2026-12-15): ⚔️ Duel: answers count in your question history, no Next button (auto-continue), and spectate the others live once you finish ===== */
+{const _a=ans;ans=function(k){const g=game;if(!g||g.done){_a(k);return;}const q=Q[g.ids[g.i]],qi=g.i;_a(k);
+  try{qsRec(q,k===q.a);}catch(e){}
+  try{api("p/"+me,"PATCH",{pk:k,pq:qi});}catch(e){}
+  const nx=$("nx");if(nx){nx.style.display="none";const b=nx.querySelector("button");clearTimeout(window.duNxT);window.duNxT=setTimeout(()=>{if(b&&b.isConnected&&game===g)b.click();},k===q.a?1100:2200);}};}
+{const s=document.createElement("style");s.textContent=`.spec{margin-top:12px;padding:12px;border-radius:16px;background:#0003;border:1px dashed #f2c94c44}.spec h4{margin:0 0 6px;font-family:var(--sbf,system-ui)}
+.spec .q{font-size:15px;margin:6px 0}.spec .vote{cursor:default;padding:7px 10px;margin:5px 0;font-size:14px}.spec .lab{font-size:12px;color:var(--dim);margin-top:8px}
+.spec .live{display:inline-block;background:#e0263a;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;margin-left:6px;animation:spl 1.2s ease-in-out infinite alternate}@keyframes spl{to{opacity:.45}}`;document.head.appendChild(s);}
+function specQ(q,pick,showAns){const opts=q.o.map((o,j)=>{const c=showAns?(j===q.a?" right":j===pick?" wrong":""):"";return`<div class="vote${c}"><span class="let">${LET[j]}</span><span>${esc(o)}</span></div>`;}).join("");
+  return`<div class="q">${esc(QIMG[q.k]?QIMG[q.k][0]:q.q)}</div>${opts}`;}
+{const _r=result;result=function(){_r();const g=game;if(!g||!g.end)return;const pend=others().filter(o=>!o.done);if(!pend.length)return;const box=app.querySelector(".box");if(!box)return;
+  let h="";pend.forEach(o=>{const n=g.ids.length,ci=Math.min(n-1,o.i||0),cq=Q[g.ids[ci]];
+    h+=`<div class="spec"><h4>👀 Watching ${esc(o.name)}<span class="live">LIVE</span></h4><div class="dim" style="font-size:13px">Question ${ci+1}/${n} · ${o.right||0} right so far</div>${cq?specQ(cq,-1,false):""}`;
+    if(typeof o.pq==="number"&&Q[g.ids[o.pq]]){const lq=Q[g.ids[o.pq]],ok=o.pk===lq.a;h+=`<div class="lab">Their last answer (Q${o.pq+1}): ${o.pk<0?"⏰ ran out of time":ok?"✅ right":"❌ wrong"}</div>${specQ(lq,o.pk,true)}`;}
+    h+=`</div>`;});
+  box.insertAdjacentHTML("beforeend",h);};}
+
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
