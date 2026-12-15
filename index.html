@@ -3266,5 +3266,22 @@ function ugSvg(a){const WD=innerWidth>=900,vx=WD?-300:0,vw=WD?1000:400,H=1000;
   app.querySelectorAll("#asug .ug").forEach(n=>n.onclick=()=>{const i=+n.dataset.i;if(!ascOpen(i)){toast("🔒 Get at least ⭐ in the arena above it first");return;}ascIntro(i);});
   if(UGLAST>=UGI){const i=UGLAST;setTimeout(()=>{const n=app.querySelector(`#asug .ug[data-i="${i}"]`);if(n)n.scrollIntoView({block:"center"});},60);}};}
 
+/* ===== batch 49 (2026-12-15): Ascent mid-fight progress is saved (Isaac: "save when u back out even if ur not done").
+   After every answer the run (question order, position, score, misses, hearts) is stored per arena in localStorage arena-ascrun.
+   The arena's intro then offers "Continue" (resume where you left) or "Start over". Finishing or running out of hearts clears it. ===== */
+const ascRuns=()=>{try{return JSON.parse(localStorage.getItem("arena-ascrun")||"{}")||{};}catch(e){return{};}};
+const ascRunSet=(i,v)=>{const r=ascRuns();if(v)r[i]=v;else delete r[i];localStorage.setItem("arena-ascrun",JSON.stringify(r));};
+let ASRESUME=-1;
+{const _p=ascPick;ascPick=function(q,k){const f=F;_p(q,k);if(!f||f!==F)return;
+  if(F.over||F.k>=F.N)ascRunSet(F.i,null);
+  else ascRunSet(F.i,{ids:F.ids,k:F.k,ok:F.ok,miss:F.miss,ws:F.ws,hearts:F.hearts,hmax:F.hmax,t:Date.now()});};}
+{const _r=ascResult;ascResult=function(){if(F)ascRunSet(F.i,null);_r();};}
+{const _f=ascFight;ascFight=function(i){const res=ASRESUME===i?ascRuns()[i]:null;ASRESUME=-1;_f(i);
+  if(res&&F&&F.i===i&&Array.isArray(res.ids)&&res.k<res.ids.length){Object.assign(F,{ids:res.ids,N:res.ids.length,k:res.k,ok:res.ok||0,miss:res.miss||[],ws:res.ws||0,hearts:res.hearts||F.hearts,hmax:res.hmax||F.hmax});ascHud();toast("▶ Picking up at question "+(F.k+1)+"/"+F.N);}};}
+{const _i=ascIntro;ascIntro=function(i){_i(i);const r=ascRuns()[i],go=$("asgo");if(!r||!go||!Array.isArray(r.ids)||r.k>=r.ids.length)return;
+  const fresh=go.cloneNode(true);fresh.id="asnew";fresh.textContent="↻ Start over";fresh.className="btn";fresh.style.cssText="width:100%;margin-top:8px";
+  go.textContent=`▶ Continue: question ${r.k+1}/${r.ids.length} · ✅ ${r.ok||0} · ${"❤️".repeat(r.hearts||0)}`;go.onclick=()=>{ASRESUME=i;ascFight(i);};
+  fresh.onclick=()=>{ascRunSet(i,null);ascFight(i);};go.after(fresh);};}
+
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
