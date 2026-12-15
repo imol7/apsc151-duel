@@ -113,7 +113,8 @@ const me=localStorage.getItem("arena-id")||Math.random().toString(36).slice(2,10
 let myName=localStorage.getItem("arena-name")||"";
 let room=null,R=null,es=null,game=null,tick=null;
 const saveG=()=>{try{if(game)localStorage.setItem("arena-game",JSON.stringify({room,g:Object.assign({},game,{d:undefined})}));}catch(e){}};
-const aura=()=>{const v=localStorage.getItem("arena-aura");return v===null?1000:Math.max(0,+v||0);};
+function DUA(H){let s=0;(Array.isArray(H)?H:Object.values(H||{})).forEach(x=>{if(x&&x.n&&!x.bot&&!/bot/i.test(String(x.opp||"")))s+=(+x.res||0)*(+x.w||0);});return 5000+5*s;}
+const aura=()=>{try{return DUA(JSON.parse(localStorage.getItem("arena-hist")||"[]"));}catch(e){return 5000;}};
 const hist=()=>{try{return JSON.parse(localStorage.getItem("arena-hist")||"[]");}catch(e){return [];}};
 /* ---- Firebase REST + live stream ---- */
 const api=(p,m,b)=>fetch(DB+"/duel/"+room+(p?"/"+p:"")+".json",{method:m||"GET",body:b===undefined?undefined:JSON.stringify(b)}).then(r=>r.ok?r.json():Promise.reject(r.status));
@@ -206,7 +207,7 @@ function result(){const g=game,o=opp(),d=g.d;let h=`<div class="box"><h3>You: ${
   h+=`<div class="row" style="margin-top:12px"><button class="btn p" id="rm">🔁 Rematch</button><button class="btn" id="hm">🏠 New duel</button><button class="btn" id="rv">🔍 Review my answers</button></div><div id="rvl"></div></div>`;
   app.innerHTML=h;
   if(o&&o.done&&typeof o.rc==="string"){const ac0=[d.code,g.rc,String(o.rc).slice(0,6),String(o.name).replace(/[^\w .-]/g,"").slice(0,20)].join(".");const H=hist();
-    if(!H.some(x=>x.ac===ac0)){const res=g.right!==o.right?(g.right>o.right?1:-1):g.tenths!==o.tenths?(g.tenths<o.tenths?1:-1):0;localStorage.setItem("arena-aura",String(Math.max(0,aura()+res*d.w)));H.unshift({ac:ac0,opp:String(o.name).slice(0,20),n:g.ids.length,me:g.right,mt:g.tenths,them:o.right,tt:o.tenths,res,w:d.w,ts:Date.now()});localStorage.setItem("arena-hist",JSON.stringify(H.slice(0,100)));}
+    if(!H.some(x=>x.ac===ac0)){const res=g.right!==o.right?(g.right>o.right?1:-1):g.tenths!==o.tenths?(g.tenths<o.tenths?1:-1):0;localStorage.setItem("arena-aura",String(Math.max(0,aura()+res*d.w)));H.unshift({ac:ac0,opp:String(o.name).slice(0,20),n:g.ids.length,me:g.right,mt:g.tenths,them:o.right,tt:o.tenths,res,w:d.w,ts:Date.now()});localStorage.setItem("arena-hist",JSON.stringify(H.slice(0,300)));}
 }
   if($("au"))$("au").textContent=aura().toLocaleString();
   $("hm").onclick=home;
@@ -219,7 +220,7 @@ function result(){const g=game,o=opp(),d=g.d;let h=`<div class="box"><h3>You: ${
 const MODES={duel:"⚔️ Duel",ttt:"❌⭕ Tic-Tac-Toe",kart:"🏎️ Quiz Kart"};
 let K=null,kTick=null,tTick=null,tAnsFor=null,ended=false;
 function record(key,o,res,w,lbl){const H=hist();if(H.some(x=>x.ac===key))return;localStorage.setItem("arena-aura",String(Math.max(0,aura()+res*w)));
-  H.unshift({ac:key,opp:String(o).slice(0,20),res,w,lbl,ts:Date.now()});localStorage.setItem("arena-hist",JSON.stringify(H.slice(0,100)));}
+  H.unshift({ac:key,opp:String(o).slice(0,20),res,w,lbl,ts:Date.now()});localStorage.setItem("arena-hist",JSON.stringify(H.slice(0,300)));}
 function qBox(el,q,onPick,dis){el.innerHTML='<div class="q"></div><div></div>';const qt=el.firstChild;qt.textContent=QIMG[q.k]?QIMG[q.k][0]:q.q;
   if(QIMG[q.k]){const im=document.createElement("img");im.className="qimg";im.src=QIMG[q.k][1];qt.after(im);}
   q.o.forEach((o,k)=>{const b=document.createElement("button");b.className="vote";b.innerHTML='<span class="let"></span><span></span>';b.firstChild.textContent=LET[k];b.lastChild.textContent=o;b.disabled=!!dis;if(dis)b.style.cursor="default";b.onclick=()=>onPick(k);el.lastChild.appendChild(b);});}
@@ -294,7 +295,7 @@ function players(){const e=Object.entries((R&&R.p)||{}).map(([id,v])=>Object.ass
 function others(){return players().filter(p=>p.id!==me);}
 /* pairwise aura: beat each other player = +w each, lose = -w each */
 function settle(score,lbl){const ps=players(),w=duParse(R.code).w,mine=score(me);let d=0;ps.forEach(p=>{if(p.id===me)return;const s=score(p.id);d+=mine>s?w:mine<s?-w:0;});
-  const H=hist();if(!H.some(x=>x.ac===room)){localStorage.setItem("arena-aura",String(Math.max(0,aura()+d)));H.unshift({ac:room,opp:others().map(p=>p.name).join(", ").slice(0,40),res:Math.sign(d),w:Math.abs(d),lbl,ts:Date.now()});localStorage.setItem("arena-hist",JSON.stringify(H.slice(0,100)));}
+  const H=hist();if(!H.some(x=>x.ac===room)){localStorage.setItem("arena-aura",String(Math.max(0,aura()+d)));H.unshift({ac:room,opp:others().map(p=>p.name).join(", ").slice(0,40),res:Math.sign(d),w:Math.abs(d),lbl,ts:Date.now()});localStorage.setItem("arena-hist",JSON.stringify(H.slice(0,300)));}
   const h=hist().find(x=>x.ac===room);return h?h.res*h.w:d;}
 function rankBox(rows,d,title){return `<div class="box"><div class="big" style="font-size:26px;text-align:center">${title}</div>${rows.map((r,i)=>`<div class="pl"><span>${["🥇","🥈","🥉"][i]||"#"+(i+1)} ${esc(r.name)}${r.id===me?" (you)":""}</span><span>${esc(r.txt)}</span></div>`).join("")}
   <p style="text-align:center">${d?(d>0?"+":"−")+Math.abs(d).toLocaleString()+" arena aura":"no aura moves"} · you now have <b>⚡ ${aura().toLocaleString()}</b></p>
@@ -439,14 +440,14 @@ const MODEINFO=[
  ["ttt","❌⭕","Tic-Tac-Toe","Answer a square's question to claim it. Three in a row wins.","2","#2ecc71"],
  ["bship","🚢","Battleship","Right answer = one shot at their fleet. Sink every ship.","2","#3fb6ff"],
  ["wall","🧱","Wall Go","Right = move + build a wall. Wrong = turn skipped. Seal off the most land.","2","#c58bff"]];
-const RANKS=[[0,"🪨","Pebble"],[1200,"🥉","Bronze"],[2000,"🥈","Silver"],[3500,"🥇","Gold"],[6000,"💠","Platinum"],[10000,"💎","Diamond"],[20000,"👑","Master"],[50000,"🌋","Magma Legend"]];
-const rankOf=a=>RANKS.filter(r=>a>=r[0]).pop();
+const RANKS=[[-1e12,"🪨","Pebble"],[3000,"🥉","Bronze"],[4500,"🥈","Silver"],[5500,"🥇","Gold"],[7000,"💠","Platinum"],[10000,"💎","Diamond"],[20000,"👑","Master"],[50000,"🌋","Magma Legend"]];
+const rankOf=a=>RANKS.filter(r=>a>=r[0]).pop()||RANKS[0];
 let selMode="duel";
 /* ---- profile ---- */
 const prof=()=>{try{return JSON.parse(localStorage.getItem("arena-prof")||"null");}catch(e){return null;}};
 async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 const fb=(p,m,b)=>fetch(DB+"/"+p+".json",{method:m||"GET",body:b===undefined?undefined:JSON.stringify(b)}).then(r=>r.ok?r.json():Promise.reject(r.status));
-function cloudSave(){const p=prof();if(!p)return;fb("prof/"+p.h,"PUT",{name:p.name,aura:aura(),hist:hist().slice(0,60),mq:localStorage.getItem("arena-mq")||"",lab:localStorage.getItem("arena-lab")||"",asc:localStorage.getItem("arena-asc")||"",av:+(localStorage.getItem("arena-av")??-1),ql:(()=>{const o=qsLoad();return JSON.stringify({t:o.t,l:o.l.slice(-300)});})(),qf:localStorage.getItem("arena-qf")||"",ts:Date.now()}).catch(()=>{});}
+function cloudSave(){const p=prof();if(!p)return;fb("prof/"+p.h,"PUT",{name:p.name,aura:aura(),hist:hist().slice(0,300),mq:localStorage.getItem("arena-mq")||"",lab:localStorage.getItem("arena-lab")||"",asc:localStorage.getItem("arena-asc")||"",av:+(localStorage.getItem("arena-av")??-1),ql:(()=>{const o=qsLoad();return JSON.stringify({t:o.t,l:o.l.slice(-300)});})(),qf:localStorage.getItem("arena-qf")||"",ts:Date.now()}).catch(()=>{});}
 async function login(name){const n=name.trim().toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,16);if(n.length<2){toast("Name: 2-16 letters or numbers");return false;}
   let d=null;try{d=await fb("prof/"+n);}catch(e){toast("Couldn't reach the server");return false;}
   if(d){if(d.lab)localStorage.setItem("arena-lab",d.lab);if(d.asc)ascMerge(d.asc);if(d.ql)qlMerge(d.ql);if(typeof d.av==="number"&&d.av>=0)localStorage.setItem("arena-av",String(d.av));if(d.mq)localStorage.setItem("arena-mq",d.mq);if(d.qf)localStorage.setItem("arena-qf",d.qf);localStorage.setItem("arena-aura",String(d.aura||0));localStorage.setItem("arena-hist",JSON.stringify(arr(d.hist)));toast("Welcome back, "+(d.name||name.trim())+"!");}
@@ -1102,7 +1103,7 @@ function labStop(){clearInterval(labTm);labTm=null;LS=null;}
 function labReset(){clearInterval(tick);clearInterval(kTick);clearInterval(tTick);ended=false;K=null;S=null;game=null;if(es)es.close();room=null;R=null;history.replaceState(null,"",location.pathname);$("back").style.display="";}
 function labHome(){labStop();labReset();const P=labP(),tot=LAB.reduce((a,g)=>a+((P[g.id]||{}).b||0),0);
   app.innerHTML=`<div class="box"><div class="row" style="justify-content:space-between"><h3 style="margin:0">🧪 151 Calc Lab</h3><span class="stars">⭐ ${tot} / ${LAB.length*3}</span></div>
-   <p class="dim" style="margin:6px 0 0;font-size:13px">Real APSC 151 calculations with new numbers every time. Type the number (within 2% counts), then watch what happens. <b>+10 aura</b> per right answer, <b>+20</b> for a perfect run.</p></div>
+   <p class="dim" style="margin:6px 0 0;font-size:13px">Real APSC 151 calculations with new numbers every time. Type the number (within 2% counts), then watch what happens.</p></div>
    <div class="labg">${LAB.map(g=>{const p=P[g.id]||{};return`<button class="labc" data-g="${g.id}" style="--c:${g.c}"><span class="li">${g.ic}</span><b>${g.nm}</b><span class="ld">${g.d}</span><span class="stars">${starStr(p.b||0)}</span><span class="ld">${p.p?`played ${p.p}× · ${p.c||0} right`:"new"}</span></button>`;}).join("")}</div>`;
   document.querySelectorAll(".labc").forEach(b=>b.onclick=()=>labStart(b.dataset.g));}
 function labStart(id){labStop();labReset();const G=LAB.find(g=>g.id===id);let rounds;
@@ -1139,7 +1140,7 @@ function labEnd(){const L=LS,G=L.G,P=labP(),p=P[G.id]||{b:0,p:0,c:0},gain=L.r*10
   if(gain)localStorage.setItem("arena-aura",String(aura()+gain));
   app.innerHTML=`<div class="box" style="text-align:center"><div style="font-size:48px">${G.ic}</div><div class="big" style="font-size:26px">${L.r}/3 right</div>
    <div class="stars" style="font-size:26px">${starStr(L.r)}</div>${nb?`<p style="color:#ffd84d;font-weight:700">New best!</p>`:""}
-   <p>${gain?`+${gain} arena aura`:"no aura this time"} · you now have <b>⚡ ${aura().toLocaleString()}</b></p>
+   <p>${gain?`${gain/10} right`:"none right this time"}</p>
    ${G.id==="date"?`<div class="scw">${labScene("date",null,L,false,true)}</div>`:""}
    <div class="row" style="justify-content:center"><button class="btn p" id="lag">🔁 Play again</button><button class="btn" id="llb">🧪 Calc Lab</button><button class="btn" id="lhm">🏠 Lobby</button></div></div>`;
   $("lag").onclick=()=>labStart(G.id);$("llb").onclick=labHome;$("lhm").onclick=home;LS=null;}
@@ -1207,7 +1208,7 @@ function labScene(id,q,L,after,final){const sky=(a,b)=>`<defs><linearGradient id
 
 /* lobby: Calc Lab button under the Study Map */
 {const _home=home;home=function(){labStop();_home();const anchor=document.querySelector(".mapbtn")||$("pbox");if(!anchor)return;
-  const b=document.createElement("button");b.className="labbtn";b.innerHTML=`<span style="font-size:34px">🧪</span><span style="flex:1;text-align:left"><b>151 Calc Lab</b><br><span class="dim" style="font-size:13px">7 animated calc mini-games. New numbers every time. Earn aura solo.</span></span><span style="font-size:22px">→</span>`;
+  const b=document.createElement("button");b.className="labbtn";b.innerHTML=`<span style="font-size:34px">🧪</span><span style="flex:1;text-align:left"><b>151 Calc Lab</b><br><span class="dim" style="font-size:13px">7 animated calc mini-games. New numbers every time. Practise solo.</span></span><span style="font-size:22px">→</span>`;
   b.onclick=labHome;anchor.after(b);};}
 
 /* ===== batch 14: Wall Go: tap the board edge to build a wall ===== */
@@ -1318,14 +1319,15 @@ const DB="https://apsc151game-isaac-default-rtdb.firebaseio.com/prof.json",LSK="
 const css=document.createElement("style");css.textContent="#auraB{position:fixed;top:6px;right:8px;z-index:60;font:600 12px system-ui,sans-serif;color:#e8eaf0;text-align:right}#auraB .ab{display:inline-flex;gap:8px;align-items:center;background:#181b24ee;border:1px solid #3a4052;border-radius:999px;padding:4px 10px;cursor:pointer;box-shadow:0 2px 8px #0006}#auraB .ab:hover{border-color:#8f7cff}#auraB .lb{display:none;margin-top:4px;background:#181b24f5;border:1px solid #3a4052;border-radius:10px;padding:6px 10px;min-width:150px;text-align:left;font-size:11px;box-shadow:0 4px 12px #0007}#auraB.open .lb{display:block}#auraB .lb div{display:flex;justify-content:space-between;gap:10px;padding:1px 0}#auraB .lb b{color:#ffd84d}#auraB .lb h4{margin:0 0 3px;font-size:11px;color:#9aa3b8}";document.head.appendChild(css);
 const el=document.createElement("div");el.id="auraB";el.innerHTML='<div class="ab" title="Click for the Duel aura leaderboard"><span id="auraS">📺 —</span><span id="auraD">⚔️ —</span><span>🏆</span></div><div class="lb" id="auraL"></div>';document.body.appendChild(el);
 const num=x=>Number(x).toLocaleString(),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const DUA19=H=>{let s=0;(Array.isArray(H)?H:Object.values(H||{})).forEach(x=>{if(x&&x.n&&!x.bot&&!/bot/i.test(String(x.opp||"")))s+=(+x.res||0)*(+x.w||0);});return 5000+5*s;};/* batch 51: Duel aura comes only from duels */
 function me(){try{const p=JSON.parse(localStorage.getItem("arena-prof")||"null");return p&&p.h||null;}catch(e){return null;}}
 function upd(){let s=null;try{const o=JSON.parse(localStorage.getItem(LSK)||"null");if(o&&typeof o.aura==="number")s=o.aura;}catch(e){}
-  const a=localStorage.getItem("arena-aura");const d=a==null?(me()?1000:null):+a;
+  let d=null;try{d=DUA19(JSON.parse(localStorage.getItem("arena-hist")||"[]"));}catch(e){d=5000;}
   document.getElementById("auraS").textContent="📺 "+(s==null?"0":num(s));document.getElementById("auraS").title="Study Stream aura";
-  document.getElementById("auraD").textContent="⚔️ "+(d==null?"1,000":num(d));document.getElementById("auraD").title="Duel (Arena) aura";}
+  document.getElementById("auraD").textContent="⚔️ "+num(d);document.getElementById("auraD").title="Duel (Arena) aura";}
 let LB=null,LBt=0;
 async function paint(){const box=document.getElementById("auraL");box.innerHTML='<h4>⚔️ Duel aura · top 5</h4>…';
-  if(!LB||Date.now()-LBt>60000){try{const r=await fetch(DB);const all=await r.json()||{};if(all&&all.error){box.innerHTML='<h4>⚔️ Duel aura</h4>Leaderboard is offline for now.';return;}LB=Object.keys(all).map(k=>({k,name:all[k].name||k,aura:+all[k].aura||0})).sort((a,b)=>b.aura-a.aura);LBt=Date.now();}catch(e){box.innerHTML='<h4>⚔️ Duel aura</h4>Couldn\'t load.';return;}}
+  if(!LB||Date.now()-LBt>60000){try{const r=await fetch(DB);const all=await r.json()||{};if(all&&all.error){box.innerHTML='<h4>⚔️ Duel aura</h4>Leaderboard is offline for now.';return;}LB=Object.keys(all).map(k=>({k,name:all[k].name||k,aura:DUA19(all[k]&&all[k].hist)})).sort((a,b)=>b.aura-a.aura);LBt=Date.now();}catch(e){box.innerHTML='<h4>⚔️ Duel aura</h4>Couldn\'t load.';return;}}
   const m=me(),medal=["🥇","🥈","🥉"];
   box.innerHTML='<h4>⚔️ Duel aura · top 5</h4>'+(LB.length?LB.slice(0,5).map((r,i)=>`<div${r.k===m?' style="font-weight:800"':''}><span>${medal[i]||(i+1)+"."} ${esc(r.name)}</span><b>${num(r.aura)}</b></div>`).join(""):"No players yet")+(m&&LB.findIndex(r=>r.k===m)>=5?`<div style="border-top:1px solid #3a4052;margin-top:2px"><span>#${LB.findIndex(r=>r.k===m)+1} you</span><b>${num(LB.find(r=>r.k===m).aura)}</b></div>`:"");}
 el.querySelector(".ab").onclick=()=>{el.classList.toggle("open");if(el.classList.contains("open"))paint();};
@@ -1347,11 +1349,11 @@ const KLAPN=pos=>Math.min(10,Math.round(((pos*KL()/100)%1)*10));
 
 /* ===== batch 21 (2026-12-13): typed aura wager (min 10, max your aura) + leaderboard toggle Normal / Duel ===== */
 const WMIN=10;
-function wAmt(){const e=$("wamt");const mx=Math.max(WMIN,aura());let v=e?Math.floor(+e.value):NaN;if(!(v>=WMIN))v=100;if(v>mx)v=mx;if(e)e.value=v;return v;}
+function wAmt(){const e=$("wamt");const mx=Math.max(500,aura());let v=e?Math.floor(+e.value):NaN;if(!(v>=WMIN))v=100;if(v>mx)v=mx;if(e)e.value=v;return v;}
 /* the typed wager rides on the room (wa) and overrides the code's preset */
 {const _dp=duParse;duParse=function(c){const d=_dp(c);if(d&&R&&R.code===d.code&&+R.wa>0)d.w=+R.wa;return d;};}
 {const _h=home;home=function(){_h();const sel=$("w");if(!sel||$("wamt"))return;const lab=sel.closest("label");
-  const l=document.createElement("label");l.innerHTML=`Wager <input id="wamt" type="number" min="${WMIN}" max="${Math.max(WMIN,aura())}" step="10" value="${Math.min(100,Math.max(WMIN,aura()))}" style="width:96px"> aura <span class="dim" style="font-size:12px">(${WMIN}–${Math.max(WMIN,aura()).toLocaleString()})</span>`;
+  const l=document.createElement("label");l.innerHTML=`Wager <input id="wamt" type="number" min="${WMIN}" max="${Math.max(500,aura())}" step="10" value="${Math.min(100,Math.max(500,aura()))}" style="width:96px"> aura <span class="dim" style="font-size:12px">(${WMIN}–${Math.max(500,aura()).toLocaleString()})</span>`;
   lab.after(l);lab.style.display="none";const e=$("wamt");e.addEventListener("change",wAmt);e.addEventListener("blur",wAmt);};}
 /* leaderboard: Normal (all other games) | Duel (classic 1v1 Duel) */
 let LBM=localStorage.getItem("arena-lbm")||"normal",LBraw=null;
@@ -2043,7 +2045,7 @@ function ascResult(){if(!F)return;clearInterval(F.tm);const f=F,i=f.i,B=f.B,pct=
   host.innerHTML=`<div class="ahead"><b>${B.ic} ${esc(B.name)}</b><span class="dim">${esc(B.ch)}</span></div><div class="ascene"><canvas id="acv2"></canvas></div>
    <h3 style="text-align:center;margin:10px 0 0">${defeat?"💀 "+esc(B.name)+" wins. Out of hearts!":stars?"🏆 "+esc(B.name)+" defeated!":"😤 "+esc(B.name)+" holds the hill"}</h3>
    <div class="asstars">${[0,1,2].map(k=>`<span style="animation-delay:${k*.25}s;${k<stars?"":"filter:grayscale(1) opacity(.35)"}">⭐</span>`).join("")}</div>
-   <div style="text-align:center"><b>${f.ok}/${f.N}</b> right (${Math.round(pct*100)}%)${gain?` · <b style="color:#ffd84d">+${gain} aura</b>`:""}<br><span class="dim">${stars?"":"You need 50% for a star and to unlock the next arena. "}${i===12&&stars?"You conquered the Ascent!":""}</span></div>
+   <div style="text-align:center"><b>${f.ok}/${f.N}</b> right (${Math.round(pct*100)}%)<br><span class="dim">${stars?"":"You need 50% for a star and to unlock the next arena. "}${i===12&&stars?"You conquered the Ascent!":""}</span></div>
    <div class="row" style="margin:12px 0"><button class="btn p" id="asnx" ${nxt?"":"style='display:none'"}>Next arena ▶</button><button class="btn" id="asrt">↻ Retry</button><button class="btn" id="aspt">⛰️ Path</button></div>
    ${f.miss.length?`<h3>📖 Missed questions (${f.miss.length})</h3><div id="asrv">${rev}</div>`:`<h3>🌟 Perfect, no misses!</h3>`}`;
   app.innerHTML="";app.appendChild(host);ASV="result";asStop();
@@ -3288,6 +3290,11 @@ let ASRESUME=-1;
    picks the list once at Start and stores it on the room (R.qid); every player and bot reads that list. ===== */
 {const _sm=startMode;startMode=function(){if((R.mode||"duel")==="duel"){try{const d=duParse(R.code),s0=R.start;R.start=Date.now();const ids=duQs(d);R.start=s0;api("","PATCH",{qid:ids});}catch(e){}}_sm();};}
 {const _dq=duQs;duQs=function(d){if(d&&typeof R!=="undefined"&&R&&(R.mode||"duel")==="duel"&&Array.isArray(R.qid)&&R.qid.length>=d.n){const ids=R.qid.slice(0,d.n).filter(id=>Q[id]);if(ids.length===d.n)return ids;}return _dq(d);};}
+
+/* ===== batch 51 (2026-12-15): Duel aura (Isaac): purely from duels, 5x the wager, everyone starts at 5,000, can go negative.
+   aura() is now worked out from the duel history (DUA in build.py), so the stored arena-aura (and the copy in the profile)
+   always follows it: anything else that tries to add aura (Ascent stars, Calc Lab) no longer changes it. ===== */
+{const _s=localStorage.setItem;localStorage.setItem=function(k,v){if(k==="arena-aura")v=String(aura());_s.call(localStorage,k,v);if(k==="arena-hist")_s.call(localStorage,"arena-aura",String(aura()));};}
 
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
