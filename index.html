@@ -1584,12 +1584,12 @@ const HOW={
  elim:["One question per round, everyone answers.","Miss it (or run out of time) and you're out.","Last one standing wins.",WAG],
  speed:["60 seconds on the clock (you can change it).","Answer as many questions as you can. You get the next one right away.","Highest score wins.",WAG],
  ttt:["Take turns. On your turn, tap a square.","Answer that square's question: right = the square is yours, wrong = it stays open and your turn is over.","Get three in a row to win.",WAG],
- bship:["First, place your ships (tap to place, the button turns them).","On your turn answer a question: right = you fire one shot at their fleet, wrong = no shot.","Sink every enemy ship to win.",WAG],
- wall:["First, each player places all their pieces on the board.","On your turn answer a question: right = move a piece (up to 2 steps) then build a wall by tapping a square edge. Wrong = your turn is skipped.","Walls seal off areas. When the board is sealed, the most sealed land wins.",WAG],
- wall2:["First, place your pieces: ■ square pieces move up to 2 squares (straight lines), ● round pieces move 1 square in any of 8 directions.","Answer right to move a piece and build a wall (20 each; one Wall Breaker can knock a wall down). Wrong = turn skipped.","When everything is sealed, the biggest zone wins; ties go to the biggest zone.",WAG],
- dots:["Take turns drawing lines between dots.","Answer right to draw a line; wrong = turn skipped.","Close a box to claim it and go again. Most boxes wins.",WAG],
- snake:["Answer right to roll the die and move along the board.","Wrong = you slip back 2 squares. Ladders take you up, snakes take you down.","First to square 50 wins.",WAG],
- chess:["Normal chess pieces and moves, but a dice decides what you can move.","On your turn answer a question. Right = the dice spins and lands on a piece type (pawn, knight, bishop, rook, queen or king): you must move one of that type. Wrong = turn skipped.","There's no check or checkmate: win by capturing the enemy King. After 200 turns, more material wins.",WAG]};
+ bship:["First, place your ships (tap to place, the button turns them).","On your turn answer a question: right = you fire one shot at their fleet, wrong = no shot.","Sink every enemy ship to win.","👻 Shadow it: while someone else answers, you can answer the same question. Get it right first and their turn is skipped. Wrong = locked out for that question.",WAG],
+ wall:["First, each player places all their pieces on the board.","On your turn answer a question: right = move a piece (up to 2 steps) then build a wall by tapping a square edge. Wrong = your turn is skipped.","Walls seal off areas. When the board is sealed, the most sealed land wins.","👻 Shadow it: while someone else answers, you can answer the same question. Get it right first and their turn is skipped. Wrong = locked out for that question.",WAG],
+ wall2:["First, place your pieces: ■ square pieces move up to 2 squares (straight lines), ● round pieces move 1 square in any of 8 directions.","Answer right to move a piece and build a wall (20 each; one Wall Breaker can knock a wall down). Wrong = turn skipped.","When everything is sealed, the biggest zone wins; ties go to the biggest zone.","👻 Shadow it: while someone else answers, you can answer the same question. Get it right first and their turn is skipped. Wrong = locked out for that question.",WAG],
+ dots:["Take turns drawing lines between dots.","Answer right to draw a line; wrong = turn skipped.","Close a box to claim it and go again. Most boxes wins.","👻 Shadow it: while someone else answers, you can answer the same question. Get it right first and their turn is skipped. Wrong = locked out for that question.",WAG],
+ snake:["Answer right to roll the die and move along the board.","Wrong = you slip back 2 squares. Ladders take you up, snakes take you down.","First to square 50 wins.","👻 Shadow it: while someone else answers, you can answer the same question. Get it right first and their turn is skipped. Wrong = locked out for that question.",WAG],
+ chess:["Normal chess pieces and moves, but a dice decides what you can move.","On your turn answer a question. Right = the dice spins and lands on a piece type (pawn, knight, bishop, rook, queen or king): you must move one of that type. Wrong = turn skipped.","There's no check or checkmate: win by capturing the enemy King. After 200 turns, more material wins.","👻 Shadow it: while your opponent answers, you can answer the same question. Get it right first and their turn is skipped, plus +1 🔄 re-roll (max 3) to use after your dice lands.",WAG]};
 {const s=document.createElement("style");s.textContent=".setup.hw>:not(#how):not(.row:first-child){display:none!important}#how{background:#10131a;border:1px solid #4a3f8a;border-radius:14px;padding:14px;margin:6px 0;animation:popin .22s ease-out}#how h3{margin:0 0 8px;font-size:18px}#how ol{margin:0 0 12px;padding-left:20px;line-height:1.45}#how li{margin:6px 0}#how .btn{width:100%;font-size:18px;padding:12px}#hwbtn{margin-left:6px}";document.head.appendChild(s);}
 {const _h=home;home=function(){_h();const st=document.querySelector(".box.setup"),bar=$("gback")&&$("gback").parentNode;if(!st||!bar)return;
   const close=()=>{st.classList.remove("hw");const h=$("how");if(h)h.remove();};
@@ -2821,6 +2821,68 @@ function rvNext(){clearTimeout(sbT);sbT=null;sbFired=false;const hadWait=!!revWa
 setInterval(()=>{if(rev.className.indexOf("on")<0||sbT||revWait)return;const el=rvId&&app.querySelector("#"+rvId);
   if(el&&el.querySelector(".vote:not([disabled])"))sbClear();},400);
 document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const b=$("rvnx");if(b&&b.isConnected&&rev.className.indexOf("on")>=0){e.preventDefault();b.click();}});
+
+/* ===== batch 39 (2026-12-15): SHADOW ANSWERS + TURN STEAL (every turn game except Tic-Tac-Toe) =====
+   While another player is answering, everyone waiting sees the same question and can answer it.
+   Right before they answer = their turn is SKIPPED (stolen). Wrong = you're locked out for that question.
+   Dice Chess extra: each right shadow also charges a 🔄 re-roll (max 3). Bots shadow too. Shadow answers count in history. */
+const SHG={chess:["ch","cq"],dots:["db","dq"],snake:["sn","sq2"],bship:["bs","bq"],wall:["wg","wq"]};
+const SH_MAX=3;let SH={k:"",pick:-1},SHT="";
+function shSt(){const g=R&&R.start&&SHG[R.mode];return g?R[g[0]]:null;}
+function shDone(st){return!st||st.end||st.win;}
+function shPlayers(st){const o=arr(st.ord);return o.length?o:players().map(p=>p.id);}
+function shNm(id){return id===me?"You":esc((R.p[id]||{}).name||"?");}
+/* chess re-roll charges */
+function shN(id){const p=(R&&R.p&&R.p[id])||{};return p.shs===R.start?(p.sh||0):0;}
+function shAdd(id,d){const n=Math.max(0,Math.min(SH_MAX,shN(id)+d));api("p/"+id,"PATCH",{sh:n,shs:R.start});return n;}
+function shReroll(st,id){const ts=(st.dt||"").split("").filter(t=>t!==st.die);if(!ts.length||shN(id)<1)return false;
+  shAdd(id,-1);const die=ts[Math.floor(Math.random()*ts.length)];
+  api("ch","PUT",Object.assign({},st,{die,sp:Date.now(),last:Object.assign({},st.last||{},{pid:id,txt:"used a 🔄 re-roll 🎲 ("+CH.NM[st.die]+" → ?)"})}));return true;}
+/* the steal: skip the answering player's turn */
+function shSteal(thief){const m=R.mode,g=SHG[m],st=g&&R[g[0]];if(!st||shDone(st)||st.ph!=="q"||st.turn===thief)return false;
+  const v=st.turn,qid=bIds()[st.n%400],nn=st.n+1,last={pid:thief,qid,ok:true,stl:v,txt:"👻 stole "+((R.p[v]||{}).name||"?")+"'s turn!"};let ns;
+  if(m==="chess"){ns=Object.assign({},st,{ph:"q",n:nn,turn:nxt(st,v),die:null,dt:null,last});
+    if(nn>=CH.MAXT){const a=chMat(st.b,"w"),bb=chMat(st.b,"b");Object.assign(ns,{end:true,why:"cap",win:a>bb?chIdOf(st,"w"):bb>a?chIdOf(st,"b"):null});}}
+  else if(m==="dots"||m==="snake")ns=Object.assign({},st,{ph:"q",n:nn,turn:nxt(st,v),last});
+  else if(m==="bship"){const o=shPlayers(st).find(x=>x!==v);ns=Object.assign({},st,{turn:o||v,ph:"q",n:nn,last});}
+  else if(m==="wall"){ns=Object.assign({},st,{turn:wNext(st,v),ph:"q",n:nn,mv:-1,t:(st.t||0)+1,last});if(!st.v2r&&ns.t>=60)ns.end=true;}
+  if(!ns)return false;api(g[0],"PUT",ns);return true;}
+function shBanner(st){const l=st&&st.last;if(!l||!l.stl)return;const box=document.querySelector("#app .box");if(!box)return;
+  box.insertAdjacentHTML("afterbegin",`<div class="stlbar">👻 <b>${shNm(l.pid)}</b> answered first and stole <b>${l.stl===me?"your":shNm(l.stl)+"'s"}</b> turn!</div>`);
+  const k=R.start+":"+st.n;if(SHT!==k){SHT=k;if(l.pid!==me)tone(l.stl===me?220:660,.15,"triangle",.07);}}
+function shPips(n){return`<span class="shpips">${[0,1,2].map(i=>`<i class="${i<n?"on":""}">🎲</i>`).join("")}</span>`;}
+function shAfter(){const st=shSt();if(!st||shDone(st)||ended)return;shBanner(st);
+  const m=R.mode,inGame=shPlayers(st).includes(me),my=st.turn===me,chess=m==="chess";if(!inGame)return;
+  if(st.ph==="q"&&!my){const el=$(SHG[m][1]);if(!el)return;const qid=bIds()[st.n%400],q=Q[qid],key=R.start+":"+m+":"+st.n,done=SH.k===key&&SH.pick>=0;
+    el.insertAdjacentHTML("beforebegin",`<div class="shbar"><b>👻 Shadow it!</b> <span class="dim">answer before ${shNm(st.turn)} does: right = their turn is skipped${chess?" + 1 re-roll":""}. Wrong = locked out.</span>${chess?shPips(shN(me)):""}</div>`);
+    qBox(el,q,k=>{if(SH.k===key&&SH.pick>=0)return;SH={k:key,pick:k};const ok=k===q.a;
+      if(ok){const cur=shSt();if(cur&&cur.n===st.n&&cur.ph==="q"&&cur.turn===st.turn){if(chess&&shN(me)<SH_MAX)shAdd(me,1);shSteal(me);toast("👻 Stolen! "+shNm(st.turn)+"'s turn is skipped");tone(1046,.12,"sine",.07);}
+        else toast("👻 Right, but they answered first");}
+      else toast("👻 Wrong: locked out this question");},done);
+    if(done)[...el.querySelectorAll(".vote")].forEach((b,j)=>{if(j===SH.pick)b.style.outline="3px solid "+(SH.pick===q.a?"#3fbf6a":"#e5484d");});
+    return;}
+  if(!chess)return;
+  const n=shN(me),spinning=st.ph==="move"&&st.sp&&Date.now()-st.sp<CHSPIN;
+  if(my&&st.ph==="move"&&!spinning){const strip=$("chstrip");if(!strip)return;const can=n>0&&(st.dt||"").length>1;
+    strip.insertAdjacentHTML("afterend",`<div class="shre"><button class="btn${can?" p":""}" id="shrb" ${can?"":"disabled"}>🔄 Re-roll piece (${n} left)</button>${shPips(n)}</div>`);
+    const b=$("shrb");if(b)b.onclick=()=>{const g=R.ch;if(!g||g.turn!==me||g.ph!=="move")return;b.disabled=true;if(!shReroll(g,me))b.disabled=false;};}}
+{const W=f=>function(){const r=f.apply(this,arguments);try{shAfter();}catch(e){console.warn(e);}return r;};
+ chRender=W(chRender);dbRender=W(dbRender);snRender=W(snRender);bRender=W(bRender);wRender=W(wRender);}
+/* bots shadow a human's question (a bit slower and less sure than on their own turn); in chess they re-roll pawn/king rolls */
+{let bk="",brr="";setInterval(()=>{if(!R||!R.start||R.host!==me)return;const st=shSt();if(!st||shDone(st))return;
+  if(st.ph==="q"&&!isBot(st.turn)){const key=R.start+":"+R.mode+":"+st.n;if(bk!==key){bk=key;const n0=st.n,qid=bIds()[st.n%400];
+      shPlayers(st).filter(id=>id!==st.turn&&isBot(id)).forEach(bot=>{const acc=(R.p[bot]||{}).bot||.7;
+        setTimeout(()=>{const cur=shSt();if(!cur||cur.n!==n0||cur.ph!=="q")return;if(Math.random()<.75&&bPick(Q[qid],acc)===Q[qid].a){if(R.mode==="chess"&&shN(bot)<SH_MAX)shAdd(bot,1);shSteal(bot);}},rnd(7000,16000));});}}
+  if(R.mode==="chess"&&st.ph==="move"&&isBot(st.turn)&&Date.now()-st.sp>CHSPIN+250){const key=R.start+":"+st.n;
+    if(brr!==key&&"pk".includes(st.die)&&shN(st.turn)>0&&(st.dt||"").length>1){brr=key;if(shReroll(st,st.turn))CHBT={};}}},300);}
+{const s=document.createElement("style");s.textContent=`
+.shbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:10px 0 4px;padding:7px 11px;border-radius:12px;background:linear-gradient(90deg,#3b2a6b,#24304f);border:2px dashed #b9a2ffaa;font-size:14px}
+.shbar .dim{font-size:12px}
+.stlbar{margin:0 0 8px;padding:7px 11px;border-radius:12px;background:linear-gradient(90deg,#6b2a5a,#3b2a6b);border:2px solid #ff9bd7aa;font-size:14px;animation:stlp .5s ease}
+@keyframes stlp{0%{transform:scale(1.05)}100%{transform:none}}
+.shpips{margin-left:auto;display:inline-flex;gap:3px}.shpips i{font-style:normal;font-size:16px;opacity:.22;filter:grayscale(1)}.shpips i.on{opacity:1;filter:none}
+.shre{display:flex;justify-content:center;align-items:center;gap:10px;margin:6px 0}.shre .shpips{margin-left:0}
+`;document.head.appendChild(s);}
 
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
