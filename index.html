@@ -2795,6 +2795,8 @@ function specQ(q,pick,showAns){const opts=q.o.map((o,j)=>{const c=showAns?(j===q
 {const _f=ascFight;ascFight=function(i){_f(i);};}
 {const _p=ascPick;ascPick=function(q,k){if(k<0)return;/* no timeouts */_p(q,k);
   if(F&&F.over){const i=F.i;revWait=()=>{toast("💀 Out of hearts! Back to question 1 with full hearts");setTimeout(()=>{if(ASV==="fight")ascFight(i);},250);};}};}
+/* The Ascent: no auto-continue. The review stays until you press Next (or Enter). */
+{const _sr=showRev;showRev=function(q,k){_sr(q,k);if(typeof ASV!=="undefined"&&ASV==="fight"){clearTimeout(sbT);sbT=null;sbFired=false;}};}
 
 /* ===== batch 40 (2026-12-15): Kart on PC = the track fills the whole left side (question panel stays fixed on the right);
    header question count comes from the real bank ===== */
@@ -2818,6 +2820,7 @@ function rvNext(){clearTimeout(sbT);sbT=null;sbFired=false;const hadWait=!!revWa
 /* watchdog: a review left up while a fresh question waits underneath gets cleared */
 setInterval(()=>{if(rev.className.indexOf("on")<0||sbT||revWait)return;const el=rvId&&app.querySelector("#"+rvId);
   if(el&&el.querySelector(".vote:not([disabled])"))sbClear();},400);
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const b=$("rvnx");if(b&&b.isConnected&&rev.className.indexOf("on")>=0){e.preventDefault();b.click();}});
 
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
