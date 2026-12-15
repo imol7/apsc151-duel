@@ -3112,7 +3112,7 @@ function doomFly(atk){if(!F||F.i!==13||ASV!=="fight")return;if(DFLY)DFLY.remove(
 {const _r=ascResult;ascResult=function(){const i=F&&F.i;_r();if(DFLY){DFLY.remove();DFLY=null;}
   if(i===12){const a=ascLoad();if((a.s[12]||0)>=1&&ascOpen(13)){const row=app.querySelector(".box.asv .row");if(row&&!$("dmgo")){const b=document.createElement("button");b.className="btn dnew";b.id="dmgo";b.style.cssText="border-color:#4dff88;color:#bfffd5";b.textContent="🛡️ ??? Something stirs above the summit…";b.onclick=()=>ascIntro(13);row.prepend(b);}}}
   if(i===13){const h=app.querySelector(".box.asv h3");if(h&&/defeated/.test(h.textContent))h.textContent="🏆 DOOM IS DEFEATED! You are the true master of APSC 151.";}};}
-{const _v=ascView;ascView=function(){_v();if(DFLY){DFLY.remove();DFLY=null;}const a=ascLoad(),dop=ascOpen(13);const sv=$("aspath");if(!sv)return;/* batch 48: the secret path always shows; Doom stays locked until 27 stars */
+{const _v=ascView;ascView=function(){_v();if(DFLY){DFLY.remove();DFLY=null;}const a=ascLoad(),dop=ascOpen(13);const sv=$("aspath");if(!sv||!ascOpen(12,a))return;/* hidden until the Summit unlocks; then locked until 27 stars */
   sv.insertAdjacentHTML("beforeend",`<path class="dpath" d="M228,130 C262,96 282,118 300,96" fill="none" stroke="#4dff88" stroke-width="5" stroke-dasharray="4 8" stroke-linecap="round" opacity="${dop?.9:.45}"/>`);
   const s=a.s[13]||0;let st="";for(let k=0;k<3;k++)st+=`<path d="${starPath(-18+k*18,30,8)}" fill="${k<s?"#4dff88":"#0003"}" stroke="${k<s?"#fff":"#4dff88aa"}" stroke-width="1.2"/>`;
   sv.insertAdjacentHTML("beforeend",`<g class="dlair" transform="translate(318,72)"><g class="dfl"><ellipse cx="0" cy="18" rx="44" ry="10" fill="#4dff8833"/>
