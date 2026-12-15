@@ -244,7 +244,7 @@ body.quizmode header .meta,body.quizmode .lecsel{display:none}
 .dugrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.dubox{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.dubox h3{margin:0}.dubox label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dubox input{font:600 15px var(--mono);border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:6px 8px;width:12em;max-width:100%}.duready{margin-top:12px;border-color:var(--ochre);box-shadow:inset 0 0 0 1px var(--ochre)}.dubig{font:700 40px var(--mono);letter-spacing:.12em;color:var(--ochre)}.dubar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:0 0 12px;max-width:760px}.dubar i{display:block;height:100%;background:var(--ochre);transition:width .1s linear}.durow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 8px;border-bottom:1px solid var(--line);font-size:13.5px}.durow span{flex:1;min-width:200px}.duw{color:var(--good)}.dul{color:var(--bad)}#duBoard h4{margin:12px 0 4px}
 </style>
 
-<style>#arTabs{display:flex;gap:6px;padding:8px 16px 0;font:600 14px system-ui,sans-serif}#arTabs a{padding:7px 14px;border-radius:10px 10px 0 0;text-decoration:none;color:var(--muted,#5d6a64);border:1px solid var(--line,#d3dbd7);border-bottom:none;background:var(--panel,#fff)}#arTabs a.on{color:var(--ink,#1d2622);background:var(--accent-soft,#dcebe4)}#clBtn,#clPanel{display:none!important}</style><nav id="arTabs"><a href="./">⚔️ Arena</a><a href="stream.html" class="on" aria-current="page">📺 Study Stream</a></nav>
+<style>#arTabs{display:flex;gap:6px;padding:8px 16px 0;font:600 14px system-ui,sans-serif}#arTabs a{padding:7px 14px;border-radius:10px 10px 0 0;text-decoration:none;color:var(--muted,#5d6a64);border:1px solid var(--line,#d3dbd7);border-bottom:none;background:var(--panel,#fff)}#arTabs a.on{color:var(--ink,#1d2622);background:var(--accent-soft,#dcebe4)}#clBtn,#clPanel{display:none!important}</style><nav id="arTabs"><a href="./">⚔️ Arena</a><a href="./?asc=1">⛰️ The Ascent</a><a href="stream.html" class="on" aria-current="page">📺 Study Stream</a></nav>
 <div class="wrap">
 <header>
   <div><h1>APSC 151 Study Stream</h1><div class="meta">L1–L34 + Labs 4–6 · watch, vote, collect</div><div class="cd" id="countdown"></div><div class="cd fcd" style="border:0;padding:0"></div></div>
@@ -5281,5 +5281,20 @@ async function paint(){const box=document.getElementById("auraL");box.innerHTML=
 el.querySelector(".ab").onclick=()=>{el.classList.toggle("open");if(el.classList.contains("open"))paint();};
 upd();setInterval(upd,2000);addEventListener("storage",upd);
 })();
+</script>
+<script>/* ===== batch 29: forced name entry on first visit (whole site: arena, Ascent, Stream) ===== */
+(()=>{const DB="https://apsc151game-isaac-default-rtdb.firebaseio.com/";
+if(localStorage.getItem("arena-name")&&localStorage.getItem("arena-prof"))return;
+const s=document.createElement("style");s.textContent="#ngate{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(600px 400px at 20% 10%,#3b1f7a,transparent),#0b0d14;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif;color:#e8eaf0}#ngate .c{max-width:380px;width:100%;background:#151824;border:1px solid #2b3050;border-radius:16px;padding:24px;text-align:center}#ngate h2{margin:0 0 6px}#ngate p{color:#9aa3b8;font-size:14px;margin:6px 0 14px}#ngate input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #3a4066;background:#0d1019;color:#fff;font-size:18px;text-align:center}#ngate button{margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:#7c5cff;color:#fff;font-size:16px;font-weight:700;cursor:pointer}#ngate .e{color:#ff6a7a;font-size:13px;min-height:18px;margin-top:8px}";
+const go=()=>{document.documentElement.appendChild(s);const g=document.createElement("div");g.id="ngate";
+g.innerHTML='<div class="c"><div style="font-size:42px">⚔️</div><h2>What\'s your name?</h2><p>Type a name to play. Your aura and progress save to it, and typing the same name on another device brings them back. No password.</p><input id="ngn" maxlength="16" autocomplete="off" placeholder="Your name"><button id="ngb">Let\'s go</button><div class="e" id="nge"></div></div>';
+document.documentElement.appendChild(g);const inp=g.querySelector("#ngn"),er=g.querySelector("#nge");setTimeout(()=>inp.focus(),50);
+const sub=async()=>{const raw=inp.value.trim().slice(0,16),n=raw.toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,16);if(n.length<2){er.textContent="Name: 2-16 letters or numbers";return;}
+ er.textContent="…";let d=null;try{const r=await fetch(DB+"prof/"+n+".json");if(!r.ok)throw 0;d=await r.json();}catch(e){er.textContent="Couldn't reach the server, try again";return;}
+ const nm=(d&&d.name)||raw;if(d){localStorage.setItem("arena-aura",String(d.aura||0));try{localStorage.setItem("arena-hist",JSON.stringify(Array.isArray(d.hist)?d.hist:Object.values(d.hist||{})));}catch(e){}}
+ else{try{await fetch(DB+"prof/"+n+".json",{method:"PUT",body:JSON.stringify({name:nm,aura:parseInt(localStorage.getItem("arena-aura")||"1000",10)||1000,hist:[],ts:Date.now()})});}catch(e){}}
+ localStorage.setItem("arena-prof",JSON.stringify({name:nm,h:n}));localStorage.setItem("arena-name",nm);location.reload();};
+g.querySelector("#ngb").onclick=sub;inp.onkeydown=e=>{if(e.key==="Enter")sub();};};
+if(document.body)go();else document.addEventListener("DOMContentLoaded",go);})();
 </script>
 </body></html>
