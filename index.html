@@ -1348,7 +1348,7 @@ const KLAPN=pos=>Math.min(10,Math.round(((pos*KL()/100)%1)*10));
   const vis=()=>{l.style.display=selMode==="kart"?"":"none";};vis();document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",vis));};}
 
 /* ===== batch 21 (2026-12-13): typed aura wager (min 10, max your aura) + leaderboard toggle Normal / Duel ===== */
-const WMIN=10;
+let WMIN=10;
 function wAmt(){const e=$("wamt");const mx=Math.max(500,aura());let v=e?Math.floor(+e.value):NaN;if(!(v>=WMIN))v=100;if(v>mx)v=mx;if(e)e.value=v;return v;}
 /* the typed wager rides on the room (wa) and overrides the code's preset */
 {const _dp=duParse;duParse=function(c){const d=_dp(c);if(d&&R&&R.code===d.code&&+R.wa>0)d.w=+R.wa;return d;};}
@@ -3335,6 +3335,15 @@ document.addEventListener("click",async e=>{if(!e.target.closest("#auraL"))retur
   let all={};try{all=await(await fetch("https://apsc151game-isaac-default-rtdb.firebaseio.com/prof.json")).json()||{};}catch(er){}
   const p=prof(),m=p?p.h:null,rows=Object.keys(all).map(k=>{const A=arr(all[k]&&all[k].hist).filter(x=>x&&!x.bot),w=A.filter(x=>x.res>0).length,l=A.filter(x=>x.res<0).length;return{k,name:(all[k]&&all[k].name)||k,w,l,aura:DUA(A)};}).sort((a,b)=>b.aura-a.aura||b.w-a.w);
   const medal=["🥇","🥈","🥉"],f=$("flb");if(f)f.innerHTML=rows.length?rows.map((r,i)=>`<div class="r"${r.k===m?' style="font-weight:800;color:#ffd84d"':''}><span>${medal[i]||(i+1)+"."} ${esc(r.name)}${r.k===m?" (you)":""}</span><span>${r.w}W ${r.l}L · ⚡${r.aura.toLocaleString()}</span></div>`).join(""):"No players yet";});
+
+/* ===== modes50 (2026-12-15): (1) answer order is shuffled every time a question is shown (can't memorise positions); options that refer to others
+   ("all of the above", "both A and B"...) stay put. (2) wager can be 1+ (WMIN 10 used to reset a typed 1 to 100 = +/-500 aura). ===== */
+{const REF=/above|below|both|neither|none of|all of|any of|\b(?:option|choice|answer)s?\s+[a-e]\b|\b[a-e]\s*(?:and|&|or)\s*[a-e]\b|^\s*[a-e]\)?\s*$/i,PM=new Map();
+ const _qb=qBox;qBox=function(el,q,onPick,dis){if(!q||!Array.isArray(q.o)||q.o.length<2||q.o.some(o=>REF.test(String(o))))return _qb(el,q,onPick,dis);
+  const key=(q.id!==undefined?q.id:q.q);let p=PM.get(key);if(!p||p.length!==q.o.length){p=q.o.map((_,i)=>i);for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]];}PM.set(key,p);}
+  const q2=Object.assign({},q,{o:p.map(i=>q.o[i]),a:p.indexOf(q.a)});
+  return _qb(el,q2,k=>{PM.delete(key);onPick(p[k]);},dis);};}
+WMIN=1;
 
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
