@@ -5483,7 +5483,7 @@ function upd(){let s=null;try{const o=JSON.parse(localStorage.getItem(LSK)||"nul
   document.getElementById("auraD").textContent="⚔️ "+(d==null?"1,000":num(d));document.getElementById("auraD").title="Duel (Arena) aura";}
 let LB=null,LBt=0;
 async function paint(){const box=document.getElementById("auraL");box.innerHTML='<h4>⚔️ Duel aura · top 5</h4>…';
-  if(!LB||Date.now()-LBt>60000){try{const r=await fetch(DB);const all=await r.json()||{};LB=Object.keys(all).map(k=>({k,name:all[k].name||k,aura:+all[k].aura||0})).sort((a,b)=>b.aura-a.aura);LBt=Date.now();}catch(e){box.innerHTML='<h4>⚔️ Duel aura</h4>Couldn\'t load.';return;}}
+  if(!LB||Date.now()-LBt>60000){try{const r=await fetch(DB);const all=await r.json()||{};if(all&&all.error){box.innerHTML='<h4>⚔️ Duel aura</h4>Leaderboard is offline for now.';return;}LB=Object.keys(all).map(k=>({k,name:all[k].name||k,aura:+all[k].aura||0})).sort((a,b)=>b.aura-a.aura);LBt=Date.now();}catch(e){box.innerHTML='<h4>⚔️ Duel aura</h4>Couldn\'t load.';return;}}
   const m=me(),medal=["🥇","🥈","🥉"];
   box.innerHTML='<h4>⚔️ Duel aura · top 5</h4>'+(LB.length?LB.slice(0,5).map((r,i)=>`<div${r.k===m?' style="font-weight:800"':''}><span>${medal[i]||(i+1)+"."} ${esc(r.name)}</span><b>${num(r.aura)}</b></div>`).join(""):"No players yet")+(m&&LB.findIndex(r=>r.k===m)>=5?`<div style="border-top:1px solid #3a4052;margin-top:2px"><span>#${LB.findIndex(r=>r.k===m)+1} you</span><b>${num(LB.find(r=>r.k===m).aura)}</b></div>`:"");}
 el.querySelector(".ab").onclick=()=>{el.classList.toggle("open");if(el.classList.contains("open"))paint();};
