@@ -3296,5 +3296,8 @@ let ASRESUME=-1;
    always follows it: anything else that tries to add aura (Ascent stars, Calc Lab) no longer changes it. ===== */
 {const _s=localStorage.setItem;localStorage.setItem=function(k,v){if(k==="arena-aura")v=String(aura());_s.call(localStorage,k,v);if(k==="arena-hist")_s.call(localStorage,"arena-aura",String(aura()));};}
 
+/* ===== modes46 (2026-12-15): Right Arrow = Next in the answer review ===== */
+document.addEventListener("keydown",e=>{if(e.key!=="ArrowRight"||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;const b=$("rvnx");if(b&&b.isConnected&&rev.className.indexOf("on")>=0){e.preventDefault();b.click();}});
+
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
