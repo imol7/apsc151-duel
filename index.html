@@ -2796,5 +2796,28 @@ function specQ(q,pick,showAns){const opts=q.o.map((o,j)=>{const c=showAns?(j===q
 {const _p=ascPick;ascPick=function(q,k){if(k<0)return;/* no timeouts */_p(q,k);
   if(F&&F.over){const i=F.i;revWait=()=>{toast("💀 Out of hearts! Back to question 1 with full hearts");setTimeout(()=>{if(ASV==="fight")ascFight(i);},250);};}};}
 
+/* ===== batch 40 (2026-12-15): Kart on PC = the track fills the whole left side (question panel stays fixed on the right);
+   header question count comes from the real bank ===== */
+{const s=document.createElement("style");s.textContent=
+"@media(min-width:900px){body.kartw.qfx .kgrid{display:flex!important;flex-direction:column;gap:8px;min-height:calc(100vh - 190px);box-sizing:border-box}"+
+"body.kartw.qfx .kgrid>*{order:1;align-self:stretch;width:auto}body.kartw.qfx .kgrid>#trk{order:4;position:static!important;flex:1;display:flex;flex-direction:column}body.kartw.qfx .kgrid>#kfb{order:5}"+
+"body.kartw.qfx #ksvg{width:100%;height:auto;flex:1;min-height:340px;max-height:calc(100vh - 340px);display:block;background:#5aa84a;border-radius:12px}"+
+"body.kartw.qfx .kgrid>.top{font-size:18px}}";document.head.appendChild(s);}
+{const fix=()=>{const el=document.querySelector(".sub");if(el&&typeof Q!=="undefined"&&Q&&Q.length)el.innerHTML=el.innerHTML.replace(/[\d,]+ APSC 151 exam questions/,Q.length.toLocaleString("en-US")+" APSC 151 exam questions");};fix();setTimeout(fix,500);}
+/* Kart: never get stuck behind the review + a Next button at the bottom of every review */
+function rvNext(){clearTimeout(sbT);sbT=null;sbFired=false;const hadWait=!!revWait;revClose();
+  if(!hadWait&&typeof K!=="undefined"&&K&&!ended&&K.busy&&K.pos<100&&R&&R.mode==="kart")kartQ();}
+{const _sr=showRev;showRev=function(q,k){_sr(q,k);const c=rev.querySelector(".revc");if(!c)return;
+  c.insertAdjacentHTML("beforeend",`<button class="btn p big2" id="rvnx" style="width:100%;margin-top:12px">Next ➜</button>`);$("rvnx").onclick=rvNext;};}
+{const _kq=kartQ;kartQ=function(){const kq=$("kq");
+  if(K&&!K.busy&&K.shownI===K.i&&kq&&kq.querySelector(".vote:not([disabled])")&&rev.className.indexOf("on")<0)return;/* already showing this question */
+  if(rev.className.indexOf("on")>=0&&!(K&&K.busy&&Date.now()<(K.qa||0)+900)){clearTimeout(sbT);sbT=null;sbFired=false;revWait=null;revClose();}
+  _kq();if(K)K.shownI=K.i;};}
+{const _ka=kartAns;kartAns=function(k){const go=K&&!K.busy&&!ended&&Date.now()>=K.lock;if(go)K.qa=Date.now();const q=K&&Q[K.ids[K.i%K.ids.length]];_ka(k);
+  const fb=$("kfb");if(go&&fb&&q&&q.e&&revOn)fb.textContent=fb.textContent.replace(q.e,"").replace(/\s+$/,"");};}
+/* watchdog: a review left up while a fresh question waits underneath gets cleared */
+setInterval(()=>{if(rev.className.indexOf("on")<0||sbT||revWait)return;const el=rvId&&app.querySelector("#"+rvId);
+  if(el&&el.querySelector(".vote:not([disabled])"))sbClear();},400);
+
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
 </script></body></html>
