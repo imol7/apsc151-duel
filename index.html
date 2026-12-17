@@ -3338,11 +3338,11 @@ document.addEventListener("click",async e=>{if(!e.target.closest("#auraL"))retur
 
 /* ===== modes50 (2026-12-15): (1) answer order is shuffled every time a question is shown (can't memorise positions); options that refer to others
    ("all of the above", "both A and B"...) stay put. (2) wager can be 1+ (WMIN 10 used to reset a typed 1 to 100 = +/-500 aura). ===== */
-{const REF=/above|below|both|neither|none of|all of|any of|\b(?:option|choice|answer)s?\s+[a-e]\b|\b[a-e]\s*(?:and|&|or)\s*[a-e]\b|^\s*[a-e]\)?\s*$/i,PM=new Map();
+{const REF=/above|below|both|neither|none of|all of|any of|\b(?:option|choice|answer)s?\s+[a-e]\b|\b[a-e]\s*(?:and|&|or)\s*[a-e]\b|^\s*[a-e]\)?\s*$/i,PM=new Map(),PD=new Set();
  const _qb=qBox;qBox=function(el,q,onPick,dis){if(!q||!Array.isArray(q.o)||q.o.length<2||q.o.some(o=>REF.test(String(o))))return _qb(el,q,onPick,dis);
-  const key=(q.id!==undefined?q.id:q.q);let p=PM.get(key);if(!p||p.length!==q.o.length){p=q.o.map((_,i)=>i);for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]];}PM.set(key,p);}
+  const key=(q.id!==undefined?q.id:q.q);let p=PM.get(key);if(dis&&p&&p.length===q.o.length){}else if(!p||p.length!==q.o.length||PD.has(key)){PD.delete(key);p=q.o.map((_,i)=>i);for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]];}PM.set(key,p);}
   const q2=Object.assign({},q,{o:p.map(i=>q.o[i]),a:p.indexOf(q.a)});
-  return _qb(el,q2,k=>{PM.delete(key);onPick(p[k]);},dis);};}
+  return _qb(el,q2,k=>{PD.add(key);onPick(p[k]);},dis);};}
 WMIN=1;
 
 const h0=location.hash.slice(1).toLowerCase();if(/^[a-z0-9]{3,8}$/.test(h0))join(h0);else home();
